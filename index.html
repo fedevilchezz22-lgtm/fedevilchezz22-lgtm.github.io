@@ -46,7 +46,7 @@ body.mapa #mv{display:block}body.mapa header,body.mapa #chips,body.mapa #flt,bod
 .csh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.csh button{border:0;background:#14213d;color:#fff;border-radius:8px;width:40px;height:36px;font:inherit}
 </style></head><body>
 <header><h1><span>Clientes cancelados</span><span id="cnt"></span></h1>
-<label class="up">📷 Subir capturas<input id="f" type="file" accept="image/*" multiple hidden></label><div class="tools"><button onclick="nearOn()">📍 Cercanos</button><button onclick="smart()">🧠 Ordenar inteligente</button><button onclick="colaOpen()">💬 Cola</button></div></header>
+<label class="up">📷 Subir capturas o video<input id="f" type="file" accept="image/*,video/*" multiple hidden></label><div class="tools"><button onclick="nearOn()">📍 Cercanos</button><button onclick="smart()">🧠 Ordenar inteligente</button><button onclick="colaOpen()">💬 Cola</button></div></header>
 <div id="chips"></div><div id="more" hidden></div>
 <div id="flt"><input type="search" id="q" placeholder="Buscar por nombre, código, calle o teléfono"><select id="zsel"></select><select id="csel"></select><select id="ord"><option value="zona">Ordenar: departamento → distrito → calle</option><option value="calle">Ordenar: calle o carril</option><option value="barrio">Ordenar: barrio → manzana</option><option value="nombre">Ordenar: nombre (A-Z)</option><option value="compra">Ordenar: última compra</option><option value="cerca">Ordenar: más cercanos a mí</option><option value="agenda">Ordenar: agenda (fecha)</option></select></div>
 <main id="list"></main>
@@ -86,24 +86,53 @@ function parse(t){
    else if(!hT&&!dir)dir=l;
    else if(hD&&!zona&&!est&&/[A-Za-z]/.test(l))zona=l.replace(/\s*San Mart[ií]n\s*$/i,'').trim()||l;
   });
-  const a=pa(dir);out.push({n,cod,dni,dir,tel,zona,est,uc,barrio:a.bar,mz:a.mz,rev:!(hT&&est)});
+  const a=pa(dir);out.push({n,cod,dni,dir,tel,zona,est,uc,barrio:a.bar,mz:a.mz,rev:!(hT&&est),nw:i>=2?1:.4});
  });
  return out}
 
 async function run(files){
  if(!window.Tesseract)return msg('No cargó el lector. Conectate a internet y recargá la página.');
- const all=[];let wk;
+ const all=[];let wk;const im=files.filter(f=>!/^video/.test(f.type)),vs=files.filter(f=>/^video/.test(f.type));
  try{
   msg('Preparando el lector (la primera vez tarda un poco)…');
   wk=await Tesseract.createWorker('spa');
-  for(let i=0;i<files.length;i++){msg('Leyendo captura '+(i+1)+' de '+files.length+'…');const r=await wk.recognize(files[i]);all.push(...parse(r.data.text))}
+  for(let i=0;i<im.length;i++){msg('Leyendo captura '+(i+1)+' de '+im.length+'…');const r=await wk.recognize(im[i]);all.push(...parse(r.data.text))}
+  for(let i=0;i<vs.length;i++)await readVideo(vs[i],wk,all,vs.length>1?' '+(i+1)+' de '+vs.length:'');
  }catch(e){msg('Error al leer: '+(e.message||e))}
  if(wk)try{await wk.terminate()}catch(e){}
- const m=new Map();
- all.forEach(p=>{const k=norm(p.cod);if(!k)return m.set('x'+m.size+Math.random(),p);const o=m.get(k);if(!o||(o.rev&&!p.rev))m.set(k,p)});
- P=[...m.values()].map(p=>({...p,dup:!!(p.cod&&C.find(x=>norm(x.cod)===norm(p.cod)))}));
+ P=joinRead(all).map(p=>({...p,dup:!!(p.cod&&C.find(x=>norm(x.cod)===norm(p.cod)))}));
  const dups=P.filter(p=>p.dup);dups.forEach(mergeDup);if(dups.length)save();P=P.filter(p=>!p.dup);
- if(P.length){msg(dups.length?dups.length+' repetidos omitidos (ya estaban cargados)':'');showRev()}else msg(dups.length?'Los '+dups.length+' clientes ya estaban cargados. No se agregó ninguno.':'No encontré clientes en esas capturas.')}
+ if(P.length){msg(dups.length?dups.length+' repetidos omitidos (ya estaban cargados)':'');showRev()}else msg(dups.length?'Los '+dups.length+' clientes ya estaban cargados. No se agregó ninguno.':'No encontré clientes. Si fue un video, probá deslizando más despacio.')}
+/* El mismo cliente aparece en varias capturas o cuadros del video: junto todo y me quedo con lo que más se repite */
+function joinRead(all){const g=new Map(),out=[];
+ all.forEach(p=>{const k=norm(p.cod);if(!k)return out.push(p);if(!g.has(k))g.set(k,[]);g.get(k).push(p)});
+ const vote=(l,f)=>{const c={};l.forEach(p=>{const v=p[f];if(v)c[v]=(c[v]||0)+(f==='n'?p.nw||1:1)});return Object.keys(c).sort((a,b)=>c[b]-c[a]||b.length-a.length)[0]||''};
+ g.forEach(l=>{const o={...(l.find(p=>!p.rev)||l[0])};['n','dir','zona','est','uc','dni'].forEach(f=>{const v=vote(l,f);if(v)o[f]=v});
+  o.tel=[...new Set(l.flatMap(p=>p.tel))];o.rev=l.every(p=>p.rev);const a=pa(o.dir);o.barrio=a.bar;o.mz=a.mz;out.push(o)});
+ return out}
+/* Video de la pantalla: recorre el video, detecta cuánto se deslizó y lee un cuadro cada vez que aparece contenido nuevo */
+async function readVideo(file,wk,all,lab){
+ const v=document.createElement('video'),url=URL.createObjectURL(file);v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+ const wait=(ev,ms)=>new Promise((ok,ko)=>{const t=setTimeout(()=>ko(new Error('El video no responde')),ms);v.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true});v.addEventListener('error',()=>{clearTimeout(t);ko(new Error('No pude abrir el video. Probá grabarlo de nuevo.'))},{once:true})});
+ try{
+  msg('Abriendo video'+lab+'…');await wait('loadeddata',30000);
+  let dur=v.duration;if(!isFinite(dur)||!dur){v.currentTime=1e7;await wait('seeked',15000);dur=v.duration}
+  if(!isFinite(dur)||!dur)throw new Error('No pude saber cuánto dura el video');
+  const W=v.videoWidth,H=v.videoHeight,sc=Math.min(1,1080/W),big=document.createElement('canvas');big.width=Math.round(W*sc);big.height=Math.round(H*sc);
+  const bx=big.getContext('2d'),SW=40,SH=200,sm=document.createElement('canvas');sm.width=SW;sm.height=SH;const sx=sm.getContext('2d',{willReadFrequently:true});
+  const prof=()=>{sx.drawImage(v,0,H*.12,W,H*.76,0,0,SW,SH);const d=sx.getImageData(0,0,SW,SH).data,p=new Float32Array(SH);for(let y=0;y<SH;y++){let t=0;for(let x=0;x<SW;x++){const i=(y*SW+x)*4;t+=d[i]*.3+d[i+1]*.59+d[i+2]*.11}p[y]=t/SW}return p};
+  const shift=(a,b,pv)=>{let best=0,be=1e9,bs=1e9;for(let s=-SH/2;s<=SH/2;s++){let e=0,n=0;for(let y=Math.max(0,-s);y<Math.min(SH,SH-s);y++){e+=Math.abs(a[y]-b[y+s]);n++}e/=n;const sc=e+.04*Math.abs(s-pv);if(sc<bs){bs=sc;be=e;best=s}}return{s:best,e:be}};
+  const seek=async t=>{v.currentTime=Math.min(t,Math.max(0,dur-.05));await wait('seeked',8000)};
+  const leer=async()=>{bx.drawImage(v,0,0,big.width,big.height);const r=await wk.recognize(big);all.push(...parse(r.data.text))};
+  let last=null,acc=0,pv=0,n0=all.length;
+  for(let t=0;t<=dur+.001;t+=.2){
+   await seek(t);const p=prof();
+   if(!last){await leer();last=p;continue}
+   const r=shift(last,p,pv);last=p;acc+=r.s;pv=r.s;
+   if(Math.abs(acc)>=SH*.42||r.e>30){await leer();acc=0}
+   msg('Leyendo video'+lab+'… '+Math.min(99,Math.round(t/dur*100))+'% · '+new Set(all.slice(n0).map(x=>norm(x.cod))).size+' clientes')}
+  if(acc)await leer();
+ }finally{URL.revokeObjectURL(url);v.removeAttribute('src');v.load()}}
 /* un repetido no se agrega: solo completa datos que faltaban, sin pisar nada */
 function mergeDup(p){const o=C.find(x=>norm(x.cod)===norm(p.cod));if(!o)return;['n','dir','zona','uc','dni'].forEach(k=>{if(!o[k]&&p[k])o[k]=p[k]});if(!(o.tel||[]).length)o.tel=(p.tel||[]).slice()}
 
@@ -390,10 +419,42 @@ function openCs(ids){const l=ids.map(id=>C.find(x=>x.id===id)).filter(Boolean);i
  $('cs').hidden=false;
  $('cs').innerHTML='<div class="csh"><b>'+(l.length>1?l.length+' clientes en esta casa':'Cliente')+'</b><button onclick="closeCs()">✕</button></div>'+l.map(cardS).join('');
  if(l.length===1){const e=$('s'+l[0].id);if(e)e.open=true}}
-function openHouse(m){HOUSE=m;$('cs').hidden=false;
- $('cs').innerHTML='<div class="csh"><b>Casa seleccionada</b><button onclick="closeCs()">✕</button></div><p>'+(m.found?'Detecté el contorno de la casa.':'No encontré el contorno: voy a marcar un cuadrado en ese punto.')+(m.zona?' Zona: '+esc(m.zona)+'.':'')+'</p><div class="row"><button class="ac" onclick="newAtHouse()">➕ Crear cliente en esta casa</button></div>'}
-function newAtHouse(){const m=HOUSE;if(!m)return;$('cs').hidden=true;const z=canonZ(m.zona,m.dep);
- P=[{n:'',cod:'',dni:'',dir:'',tel:[],zona:z?(z.n==='Ciudad'?z.dep:z.n):(m.zona||''),barrio:'',mz:'',uc:'',dup:false,manual:1,lat:m.lat,lng:m.lng,poly:m.poly,rev:false}];showRev()}
+/* ===== Casas: marcado rápido (abandonada, no salió, no es casa) o cliente con solo nombre y apellido ===== */
+const MKK='casas-marcas-v1';let MK=[];try{MK=JSON.parse(localStorage.getItem(MKK))||[]}catch(e){}
+const saveMK=()=>{try{localStorage.setItem(MKK,JSON.stringify(MK))}catch(e){msg('No se pudo guardar en este navegador')}mapRefresh()};
+const MKN={aband:'🏚️ Abandonada',nosalio:'🚪 No salió',nocasa:'🏭 No es casa'};
+let HF=null;
+function openHouse(m){HOUSE=m;HF=null;drawHouse()}
+function drawHouse(){const m=HOUSE,mk=m.mark&&MK.find(x=>x.id===m.mark),z=canonZ(m.zona,m.dep);$('cs').hidden=false;
+ const q=k=>`<button class="tg${mk&&mk.k===k?' on':''}" onclick="markHouse('${k}')">${MKN[k]}</button>`,
+  st=(k,t)=>`<button class="tg${HF&&HF.k===k?' on':''}" onclick="houseForm('${k}')">${t}</button>`;
+ let h=`<div class="csh"><b>${mk?MKN[mk.k]+(mk.f?' · '+fd(mk.f):''):'Casa'}${z?' · '+esc(z.n==='Ciudad'?'Ciudad de '+z.dep:z.n):''}</b><button onclick="closeCs()">✕</button></div>
+<div class="row">${q('nosalio')}${q('aband')}${q('nocasa')}</div>
+<div class="row"><span>Cliente</span>${st('cn','Cancelado')}${st('c','Pagando')}${st('mor','Moroso')}${st('dud','Dudoso')}</div>`;
+ if(HF){h+=`<input id="hn" placeholder="Nombre y apellido" value="${esc(HF.n||'')}" autocomplete="off" oninput="HF.n=this.value">`;
+  const qb=`<button class="tg${HF.q?' on':''}" onclick="HF.q=!HF.q;drawHouse()">?</button>`;
+  if(HF.k==='c')h+=`<div class="row"><span>Cuota</span>${HF.q?'<b>No sé</b>':`<input class="ci" id="hca" style="max-width:76px" type="number" inputmode="numeric" min="1" placeholder="va por" value="${esc(HF.ca||'')}" oninput="HF.ca=this.value"> de <input class="ci" id="hct" style="max-width:76px" type="number" inputmode="numeric" min="1" placeholder="total" value="${esc(HF.ct||'')}" oninput="HF.ct=this.value">`}${qb}</div>`;
+  if(HF.k==='mor')h+=`<div class="row"><span>Debe</span>${HF.q?'<b>No sé</b>':`<input class="ci" id="hmm" type="number" inputmode="numeric" min="0" placeholder="Monto $" value="${esc(HF.mm||'')}" oninput="HF.mm=this.value">`}${qb}</div>`;
+  if(HF.k==='cn')h+=`<input id="hin" placeholder="¿En qué está interesado? (opcional)" value="${esc(HF.in||'')}" oninput="HF.in=this.value">`;
+  h+=`<div class="acts"><button class="ac" onclick="houseSave()">Guardar</button></div>`}
+ if(mk)h+=`<div class="mini"><button onclick="markHouse('')">Quitar marca</button></div>`;
+ $('cs').innerHTML=h;if(HF&&!HF.n){const e=$('hn');if(e)e.focus()}}
+function houseForm(k){HF=HF&&HF.k===k?null:{k,n:HF?HF.n:''};drawHouse()}
+function markHouse(k){const m=HOUSE;if(!m)return;let mk=m.mark&&MK.find(x=>x.id===m.mark);
+ if(!k){MK=MK.filter(x=>x!==mk);saveMK();closeCs();return msg('Marca quitada')}
+ if(mk){mk.k=k;mk.f=hoy()}else MK.push({id:'m'+Date.now().toString(36),k,lat:m.lat,lng:m.lng,poly:m.poly,f:hoy()});
+ saveMK();closeCs();msg('Marcada: '+MKN[k].slice(MKN[k].indexOf(' ')+1))}
+function houseSave(){const m=HOUSE;if(!m||!HF)return;const n=(HF.n||'').trim().replace(/\s+/g,' ');
+ if(!n){msg('Escribí el nombre y apellido');const e=$('hn');if(e)e.focus();return}
+ const z=canonZ(m.zona,m.dep),id=Date.now().toString(36);
+ const c={id,n:n.toUpperCase(),cod:'',dni:'',dir:'',dir0:'',tel:[],zona:z?z.n:'',dep:z?z.dep:'',zona0:z?(z.n==='Ciudad'?z.dep:z.n):(m.zona||''),nv:1,calle:'',
+  lat:m.lat,lng:m.lng,poly:m.poly,gq:'casa',vis:hoy(),lla:'',ate:'',rec:'',nota:'',t:''};
+ if(HF.k==='cn'){c.t='cn';const i=(HF.in||'').trim();if(i){c.rec='si';c.recm=i}}
+ else if(HF.k==='dud')c.t='dud';
+ else if(HF.k==='mor'){c.mor='1';c.mm=HF.q?'':String(+HF.mm||'')}
+ else if(HF.k==='c'){c.t='c';c.comp='si';if(!HF.q){const ca=+HF.ca,ct=+HF.ct;if(ct>0)c.ct=String(ct);if(ca>0)c.cv=cvFor(ca)}}
+ C.push(c);if(m.mark)MK=MK.filter(x=>x.id!==m.mark);try{localStorage.setItem(MKK,JSON.stringify(MK))}catch(e){}
+ HF=null;save();render();closeCs();msg('Guardado: '+c.n)}
 window.addEventListener('message',e=>{const m=e.data||{};if(!m.t)return;
  const f=$('mf');if(f&&e.source&&e.source!==f.contentWindow)return;
  if(m.t==='ready'){MR=true;PEND.splice(0).forEach(mapPost);mapRefresh()}
@@ -412,7 +473,8 @@ function card(c){
 <p style="margin:8px 0 0;font-size:14px;color:#556">Cód. ${esc(c.cod)}${c.dni?` · DNI <b onclick="this.textContent=this.dataset.d" data-d="${esc(c.dni)}">••••${esc(c.dni.slice(-3))}</b>`:''}${c.uc?' · Última compra '+fdf(c.uc):''}<br>${c.tel.map(esc).join(' · ')||'Sin teléfono'}${sharedNote(c)}${!w&&sh.length?` <button class="tg" onclick="takeNum('${c.id}')">Usar el número para este</button>`:''}</p>
 <div class="acts">${c.tel[0]?`<a class="ac" href="tel:${c.tel[0]}" onclick="set('${c.id}','lla','hoy',1)">📞 Llamar</a>`:''}${w?`<button class="ac" onclick="wgo('${c.id}')">💬 WhatsApp</button>`:''}<button class="ac" onclick="goMap('${c.id}')">🗺️ ${c.lat!=null?'Ver en mapa':'Ubicar en mapa'}</button></div>
 <div class="row"><span>Estado</span>${est('cn','Cancelado')}${est('c','Pagando')}${est('dud','Dudoso')}${est('no','No cliente')}<button class="tg${c.mor?' on neg':''}" onclick="setMor('${c.id}')">Moroso</button></div>
-${c.mor?`<div class="row"><span>Mora</span><input class="ci mm" type="number" inputmode="numeric" min="0" placeholder="Monto que debe ($)" value="${esc(c.mm)}" onchange="set('${c.id}','mm',this.value)"></div>`:''}
+${c.mor?`<div class="row"><span>Mora</span><input class="ci mm" type="number" inputmode="numeric" min="0" placeholder="Monto ($) · vacío = no sé" value="${esc(c.mm)}" onchange="set('${c.id}','mm',this.value)"></div>`:''}
+${c.t==='c'&&!c.mor?(()=>{const u=cu(c);return`<div class="row"><span>Cuota</span><input class="ci" style="max-width:76px" type="number" inputmode="numeric" min="1" placeholder="?" value="${u?Math.min(u.paid+1,u.total):''}" onchange="setCuota('${c.id}',this.value,null)"> de <input class="ci" style="max-width:76px" type="number" inputmode="numeric" min="1" placeholder="?" value="${esc(c.ct)}" onchange="setCuota('${c.id}',null,this.value)"></div>`})():''}
 <div class="row"><span>Agendar</span><button class="tg" onclick="agset('${c.id}',0)">Hoy</button><button class="tg" onclick="agset('${c.id}',1)">Mañana</button><button class="tg" onclick="agset('${c.id}','sab')">Sábado</button>${c.ag?`<button class="tg" onclick="agset('${c.id}','')">Quitar</button>`:''}</div>
 <div class="row"><span></span><input class="ci" type="date" value="${esc(c.ag)}" onchange="agset('${c.id}',this.value)"><select class="ci" style="flex:.7" onchange="set('${c.id}','agt',this.value,1)"><option value="visita"${c.agt!=='llamada'?' selected':''}>Visita</option><option value="llamada"${c.agt==='llamada'?' selected':''}>Llamada</option></select></div>
 <div class="row"><span>Visité</span>${b('vis','Sí, hoy','hoy')}${b('vis','No','')}</div>
@@ -424,6 +486,10 @@ ${recompra(c)}<textarea rows="2" placeholder="Notas (ej: es fiel a otro vendedor
 /* Recompra: las cuotas que quedan se calculan solas con el calendario (no con pagos reales) */
 const PD=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)};
 function addM(s,n){const[a,b,c]=s.split('-').map(Number),t=new Date(a,b-1+n,1),l=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return new Date(t.getFullYear(),t.getMonth(),Math.min(c,l))}
+/* "va por la cuota X": calculo la fecha de la primera para que hoy le toque esa */
+function cvFor(ca){const d=new Date();d.setDate(d.getDate()+1);return isoD(addM(isoD(d),-(ca-1)))}
+function setCuota(id,ca,ct){const c=C.find(x=>x.id===id);if(!c)return;const u=cu(c);ca=ca==null?(u?u.paid+1:0):+ca;ct=ct==null?+c.ct:+ct;
+ c.ct=ct>0?String(ct):'';c.cv=ca>0?cvFor(ca):'';c.comp='si';c.t='c';save();chips();redraw(id)}
 const ds=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
 function cu(c){const t=+c.ct;if(!(t>0)||!c.cv)return null;const h=PD(hoy());let paid=0;for(let i=0;i<t;i++)if(addM(c.cv,i)<=h)paid++;return{paid,left:t-paid,total:t,next:paid<t?addM(c.cv,paid):null}}
 function recompra(c){
