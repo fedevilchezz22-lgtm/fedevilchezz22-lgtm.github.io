@@ -1,0 +1,67 @@
+name: Mapa sin internet
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      forzar:
+        description: "Volver a bajar el mapa aunque ya esté el de este mes"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 6 3 * *"   # el día 3 de cada mes
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Recuperar mapa guardado
+        uses: actions/cache/restore@v4
+        with:
+          path: datos
+          key: datos-none
+          restore-keys: datos-
+
+      - name: Bajar mapa de la zona (si hace falta)
+        id: datos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORZAR: ${{ github.event.inputs.forzar || 'false' }}
+        run: bash herramientas/datos.sh
+
+      - name: Guardar mapa para la próxima
+        if: steps.datos.outputs.nuevo == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: datos
+          key: datos-${{ github.run_id }}
+
+      - name: Armar sitio
+        run: |
+          mkdir -p _site
+          cp -r index.html mapa.html sw.js manifest.webmanifest icon-192.png icon-512.png _site/
+          [ -d datos ] && cp -r datos _site/ || true
+          touch _site/.nojekyll
+          ls -la _site _site/datos || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
