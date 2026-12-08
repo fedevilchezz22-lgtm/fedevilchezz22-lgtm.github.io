@@ -42,6 +42,7 @@ input,select{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8
 .me b{position:absolute;left:50%;top:-13px;margin-left:-6px;width:0;height:0;border:6px solid transparent;border-bottom:10px solid #1a73e8;display:none}
 .lr{padding:11px 2px;border-bottom:1px solid #e3e7ee;display:flex;justify-content:space-between;gap:8px}.lr small{color:#667}
 .lh{margin:12px 0 2px;font-size:12px;color:#556;text-transform:uppercase;letter-spacing:.05em}
+#lb[hidden],#ab[hidden],#dl[hidden]{display:none!important}
 #hs{position:fixed;left:12px;right:64px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:1001;background:#14213d;color:#fff;padding:8px 12px;border-radius:10px;font-size:14px}
 </style></head><body>
 <div id="map"></div><div id="leg"></div>
@@ -52,8 +53,9 @@ input,select{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8
 <script src="https://cdn.jsdelivr.net/npm/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js"></script>
 <script>
 if(!window.L){document.getElementById('map').innerHTML='<p style="padding:20px">No cargó el mapa. Revisá tu conexión a internet.</p>';throw 0}
-const COL={verde:'#2e9e5b',gris:'#8b92a0',amarillo:'#f2b705',celeste:'#2db7ea',rojo:'#d93a3a',morado:'#8e44ad'};
-const NAME={verde:'Cancelado',gris:'No salió',amarillo:'Pagando',celeste:'Última cuota',rojo:'Moroso',morado:'Dudoso'};
+const COL={verde:'#2e9e5b',gris:'#8b92a0',amarillo:'#f2b705',celeste:'#2db7ea',rojo:'#d93a3a',morado:'#8e44ad',aband:'#5b4636',nocasa:'#3b6e8f'};
+const NAME={verde:'Cancelado',gris:'No salió',amarillo:'Pagando',celeste:'Última cuota',rojo:'Moroso',morado:'Dudoso',aband:'Abandonada',nocasa:'No es casa'};
+let MK=[];
 const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const GRACIA=5,KEY='territorio-sm-v1'; /* GRACIA: días de atraso hasta pasar a rojo */
 let S={c:[],z:[]};try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}S.b=S.b||[];S.r=S.r||[];let CLI=[],HS=null;
@@ -120,6 +122,12 @@ function render(){
   const lab=r.k==='verde'?'✓':r.k==='gris'?'':r.k==='morado'?'?':r.cuota;
   L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${r.k}" style="background:${COL[r.k]}">${lab}</div>`,iconSize:[32,32],iconAnchor:[16,16]})})
    .on('click',e=>{L.DomEvent.stopPropagation(e);tellClient(c)}).addTo(LC)});
+ const MI={aband:'🏚',gris:'✕',nocasa:'🏭'};
+ MK.forEach(m=>{const k=m.k==='nosalio'?'gris':m.k;if(!COL[k])return;cnt[k]=(cnt[k]||0)+1;if(hid.has(k))return;
+  if(m.poly&&m.poly.length>2)L.polygon(m.poly,{color:k==='nocasa'?'#16324a':'#fff',weight:k==='nocasa'?2:1.5,dashArray:k==='nocasa'?'4 3':null,fillColor:COL[k],fillOpacity:.9,interactive:!mode}).on('click',e=>{L.DomEvent.stopPropagation(e);tellMark(m)}).addTo(LC);
+  if(m.poly&&m.poly.length>2&&map.getZoom()>=18)return;
+  L.marker([m.lat,m.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${COL[k]};width:26px;height:26px;font-size:13px">${MI[k]}</div>`,iconSize:[26,26],iconAnchor:[13,13]})})
+   .on('click',e=>{L.DomEvent.stopPropagation(e);tellMark(m)}).addTo(LC)});
  $('leg').innerHTML=Object.keys(COL).map(k=>`<div class="ch ${hid.has(k)?'off':''}" onclick="tg('${k}')"><i style="background:${COL[k]}"></i>${NAME[k]} ${cnt[k]||0}</div>`).join('')}
 function tg(k){hid.has(k)?hid.delete(k):hid.add(k);render()}
 
@@ -261,7 +269,8 @@ function delR(id){if(confirm('¿Borrar este camino?')){S.r=S.r.filter(x=>x.id!==
 $('bK').onclick=()=>{mode='cam';pts=[];render();cmsg()};
 /* ===== Clientes en el mapa (se leen de la app de clientes) y casa tocada ===== */
 function marked(c){return !!(c.mor||c.t||(c.comp==='si'&&c.ct&&c.cv))}
-function loadCli(){try{CLI=JSON.parse(localStorage.getItem('clientes-canc-v1'))||[]}catch(e){CLI=[]}}
+function loadCli(){try{CLI=JSON.parse(localStorage.getItem('clientes-canc-v1'))||[]}catch(e){CLI=[]}try{MK=JSON.parse(localStorage.getItem('casas-marcas-v1'))||[]}catch(e){MK=[]}}
+function tellMark(m){if(HS){HS.remove();HS=null}parent.postMessage({t:'house',mark:m.id,lat:m.lat,lng:m.lng,poly:m.poly,found:true,zona:nearD(m),dep:dept(m)},'*')}
 function tellClient(c){parent.postMessage({t:'client',ids:[c.id]},'*')}
 function sq(p){const a=6/111320,b=6/(111320*Math.cos(p.lat*Math.PI/180));return[[p.lat-a,p.lng-b],[p.lat-a,p.lng+b],[p.lat+a,p.lng+b],[p.lat+a,p.lng-b]]}
 function nearD(c){const zd=distAt(c);if(zd)return zd.n;const dp=dept(c);let b='',bd=1e12;(DC||[]).forEach(x=>{if(x[3]===dp){const d=dist(c,{lat:x[1],lng:x[2]});if(d<bd){bd=d;b=x[0]}}});return b}
@@ -287,7 +296,10 @@ async function pick(p){
  if(!HL||!map.hasLayer(HL))return hmsg('Activá las casas con el botón 🏠 y tocá una casita');
  const hit=CLI.filter(c=>c.poly&&c.poly.length>2&&inZ(p,{pts:c.poly}));
  if(hit.length){if(HS){HS.remove();HS=null}return parent.postMessage({t:'client',ids:hit.map(c=>c.id)},'*')}
+ const mk=MK.find(x=>x.poly&&x.poly.length>2&&inZ(p,{pts:x.poly}));if(mk)return tellMark(mk);
  const b=await buildingAt(p.lat,p.lng),poly=b?b.poly:sq(p),c0=b?b.c:p;
+ if(b){/* tocaste cerca de una casa que ya está marcada */const h2=CLI.filter(c=>c.poly&&c.poly.length>2&&inZ(c0,{pts:c.poly}));if(h2.length){if(HS){HS.remove();HS=null}return parent.postMessage({t:'client',ids:h2.map(c=>c.id)},'*')}
+  const m2=MK.find(x=>x.poly&&x.poly.length>2&&inZ(c0,{pts:x.poly}));if(m2)return tellMark(m2)}
  if(HS)HS.remove();
  HS=L.polygon(poly,{color:'#111',weight:3,fillColor:'#ffe14d',fillOpacity:.85,interactive:false}).addTo(map);
  parent.postMessage({t:'house',lat:c0.lat,lng:c0.lng,poly:poly.map(q=>[+q[0].toFixed(6),+q[1].toFixed(6)]),found:!!b,zona:nearD(c0),dep:dept(c0)},'*')}
