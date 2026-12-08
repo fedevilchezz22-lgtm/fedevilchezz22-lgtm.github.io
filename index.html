@@ -358,7 +358,7 @@ const ZC={};
 function zoneOf(c){if(c.nv)return{n:c.zona||'',dep:c.dep||''};const k=(c.zona||'')+'|'+(c.dep||'');return ZC[k]||(ZC[k]=canonZ(c.zona,c.dep)||{n:'',dep:''})}
 const zt=z=>z.n==='Ciudad'?'Ciudad de '+z.dep:z.n+(z.dep&&z.dep!=='San Martín'?' ('+z.dep+')':'');
 const calleOf=c=>c.nv?c.calle||'':pa(c.dir).calle;
-let ZD=null;async function loadZD(){try{const id=localStorage.getItem('mapa-datos-id');if(!id||!window.caches)return;const ca=await caches.open('mapa-datos-'+id),r=await ca.match(new URL('datos/zonas.json',location.href).href);if(r)ZD=await r.json()}catch(e){}}
+let ZD=null;async function loadZD(){if(!window.caches)return;try{const id=localStorage.getItem('mapa-datos-id');if(id){const r=await (await caches.open('mapa-datos-'+id)).match(new URL('datos/zonas.json',location.href).href);if(r)return ZD=await r.json()}}catch(e){}try{const r=await (await caches.open('mapa-lugares-v1')).match(new URL('datos/lugares.json',location.href).href);if(r)ZD=await r.json()}catch(e){}}
 loadZD();
 
 /* Cola de WhatsApp: abre un chat tras otro con el mensaje escrito. Cada mensaje lo enviás vos. */

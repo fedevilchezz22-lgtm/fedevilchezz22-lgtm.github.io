@@ -367,6 +367,7 @@ function datosTxt(){const i=LOC.info;if(!i)return 'Todavía no está guardado en
 async function datosInit(){
  let d=null;try{d=await datosLocal()}catch(e){}
  await datosUsar(d);if(!VEC&&!map.hasLayer(osm)&&!map.hasLayer(sat))osm.addTo(map);
+ setTimeout(lugInit,3000);
  let off=0;try{off=localStorage.getItem('casas-off')==='1'}catch(e){}
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if(LOC.casas||!navigator.onLine){if(!off)toggleH(1);datosCheck(0);return}
@@ -404,13 +405,83 @@ async function datosBajar(info){
   try{const k=(await caches.keys()).filter(k=>k.startsWith('mapa-datos-')&&k!=='mapa-datos-'+(localStorage.getItem(DK)||''));for(const x of k)await caches.delete(x)}catch(x){}}
  DLB=0}
 
+
+/* ===== Lugares sin depender de GitHub: si no vinieron con el mapa, el celular los baja de OpenStreetMap y los guarda ===== */
+const LGC='mapa-lugares-v1',OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];let LGB=0;
+async function lugaresLocal(){try{const c=await caches.open(LGC),r=await c.match(durl('lugares.json'));if(r)return await r.json()}catch(e){}return null}
+async function ovp(q){let err='';for(const u of OVP){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(r.ok){const j=await r.json();if(j&&j.elements)return j}err='servidor ocupado ('+r.status+')'}catch(e){err='sin conexión con el servidor'}}throw new Error(err)}
+const dm=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return 6371000*Math.hypot(x,y)};
+function simp(pts,tol){if(pts.length<3)return pts;const k=new Array(pts.length).fill(false);k[0]=k[pts.length-1]=true;const st=[[0,pts.length-1]];
+ while(st.length){const[a,b]=st.pop(),ax=pts[a][1],ay=pts[a][0],dx=pts[b][1]-ax,dy=pts[b][0]-ay,L2=dx*dx+dy*dy;let be=-1,bi=-1;
+  for(let i=a+1;i<b;i++){const px=pts[i][1],py=pts[i][0];let d;if(!L2)d=Math.hypot(px-ax,py-ay);else{const t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/L2));d=Math.hypot(px-(ax+t*dx),py-(ay+t*dy))}if(d>be){be=d;bi=i}}
+  if(be>tol){k[bi]=true;st.push([a,bi],[bi,b])}}
+ return pts.filter((p,i)=>k[i])}
+const r5=l=>l.map(p=>[+p[0].toFixed(5),+p[1].toFixed(5)]);
+const ar=r=>{let s=0;for(let i=0;i<r.length-1;i++)s+=r[i][1]*r[i+1][0]-r[i+1][1]*r[i][0];return Math.abs(s)/2};
+function anillos(segs){const key=p=>p[0].toFixed(7)+','+p[1].toFixed(7);segs=segs.filter(s=>s.length>1).map(s=>s.slice());const out=[];
+ while(segs.length){let r=segs.shift(),ch=true;
+  while(key(r[0])!==key(r[r.length-1])&&ch){ch=false;
+   for(let i=0;i<segs.length;i++){const s=segs[i],e=r[r.length-1];
+    if(key(s[0])===key(e))r=r.concat(s.slice(1));else if(key(s[s.length-1])===key(e))r=r.concat(s.slice().reverse().slice(1));
+    else if(key(s[s.length-1])===key(r[0]))r=s.slice(0,-1).concat(r);else if(key(s[0])===key(r[0]))r=s.slice().reverse().slice(0,-1).concat(r);else continue;
+    segs.splice(i,1);ch=true;break}}
+  if(key(r[0])!==key(r[r.length-1]))r.push(r[0]);if(r.length>=4)out.push(r)}
+ return out}
+function armarZonas(D,R){
+ const nkq=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+ const dep2=(lat,lng)=>dept({lat,lng});
+ const best={};
+ (D.elements||[]).forEach(el=>{if(el.type!=='relation')return;const n=((el.tags||{}).name||'').replace(/^Distrito( de)?\s+/i,'').trim();if(!n)return;
+  const segs=(el.members||[]).filter(m=>m.type==='way'&&(!m.role||m.role==='outer')&&m.geometry).map(m=>m.geometry.filter(Boolean).map(g=>[g.lat,g.lon]));
+  const rs=anillos(segs);if(!rs.length)return;const big=rs.reduce((a,b)=>ar(b)>ar(a)?b:a);
+  let c=[big.reduce((a,p)=>a+p[0],0)/big.length,big.reduce((a,p)=>a+p[1],0)/big.length];if(!inZ({lat:c[0],lng:c[1]},{pts:big}))c=big[big.length>>1];
+  const dp=dep2(c[0],c[1]);if(!dp)return;const k=dp+'|'+nkq(n),A=ar(big);
+  if(!best[k]||A>best[k].A)best[k]={A,d:{n,dep:dp,c:r5([c])[0],r:rs.filter(r=>ar(r)>A*.002).map(r=>r5(simp(r,.00008)))}}});
+ const distritos=Object.values(best).map(x=>x.d).sort((a,b)=>a.dep.localeCompare(b.dep)||a.n.localeCompare(b.n,'es'));
+ const box=distritos.map(d=>{const la=d.r.flat().map(p=>p[0]),ln=d.r.flat().map(p=>p[1]);return[Math.min(...la),Math.max(...la),Math.min(...ln),Math.max(...ln),d]});
+ const distOf=(lat,lng)=>{for(const[a,b,c,e,d]of box)if(lat>=a&&lat<=b&&lng>=c&&lng<=e&&d.r.some(r=>inZ({lat,lng},{pts:r})))return d.n;return''};
+ const RK={motorway:6,trunk:6,primary:5,secondary:4,tertiary:3,unclassified:2,residential:1,living_street:1,road:1,track:1},G={};
+ (R.elements||[]).forEach(el=>{if(el.type!=='way'||!el.geometry)return;const t=el.tags||{},n=(t.name||'').trim();if(!n)return;
+  const line=el.geometry.filter(Boolean).map(g=>[g.lat,g.lon]);if(line.length<2)return;const mid=line[line.length>>1],dp=dep2(mid[0],mid[1]);if(!dp)return;
+  (G[dp+'|'+nkq(n)]=G[dp+'|'+nkq(n)]||[]).push({n,line,rk:RK[t.highway]||0})});
+ const calles=[];
+ for(const k in G){const ws=G[k],dp=k.split('|')[0],par=ws.map((w,i)=>i),f=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
+  const ends=ws.map(w=>[w.line[0],w.line[w.line.length-1]]);
+  for(let i=0;i<ws.length;i++)for(let j=i+1;j<ws.length;j++){if(f(i)===f(j))continue;if(ends[i].some(a=>ends[j].some(b=>dm(a,b)<=60)))par[f(i)]=f(j)}
+  const cs={};ws.forEach((w,i)=>(cs[f(i)]=cs[f(i)]||[]).push(w));
+  Object.values(cs).forEach(l=>{const nm={};l.forEach(w=>nm[w.n]=(nm[w.n]||0)+1);const n=Object.keys(nm).sort((a,b)=>nm[b]-nm[a])[0];
+   let km=0;l.forEach(w=>{for(let i=0;i<w.line.length-1;i++)km+=dm(w.line[i],w.line[i+1])});km/=1000;
+   const ds={};l.forEach(w=>{const st=Math.max(1,w.line.length>>2);for(let i=0;i<w.line.length;i+=st){const d=distOf(w.line[i][0],w.line[i][1]);if(d)ds[d]=(ds[d]||0)+1}});
+   const rk=Math.max(...l.map(w=>w.rk)),imp=/^(carril|ruta|avenida|av\.?|callej[oó]n|costa canal)\b/i.test(n)||rk>=3||km>=3;
+   calles.push({n,dep:dp,ds:Object.keys(ds).sort((a,b)=>ds[b]-ds[a]).slice(0,6),km:+km.toFixed(2),i:imp?1:0,l:l.map(w=>r5(simp(w.line,.00005)))})})}
+ calles.sort((a,b)=>a.dep.localeCompare(b.dep)||b.i-a.i||b.km-a.km||a.n.localeCompare(b.n,'es'));
+ return{v:1,distritos,calles}}
+async function lugaresBajar(auto){
+ if(LGB)return;if(!navigator.onLine){if(!auto)hmsg('Necesitás internet (mejor wifi) para bajar los distritos y calles una sola vez.');return}
+ if(DLB){setTimeout(()=>lugaresBajar(auto),5000);return}
+ LGB=1;const bb='-33.74,-69.02,-32.70,-67.94';
+ try{
+  dmsg('<b>Bajando distritos y calles…</b><br><small>Se hace una sola vez y queda guardado. Puede tardar uno o dos minutos.</small>',.1);
+  const D=await ovp(`[out:json][timeout:180];relation["boundary"="administrative"]["name"~"^Distrito "](${bb});out geom;`);
+  dmsg('<b>Bajando distritos y calles…</b><br><small>Ya tengo los distritos, ahora las calles y carriles.</small>',.4);
+  const R=await ovp(`[out:json][timeout:180];way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|track)$"]["name"](${bb});out geom;`);
+  dmsg('<b>Armando la lista…</b>',.85);await new Promise(r=>setTimeout(r,50));
+  const z=armarZonas(D,R);if(!z.distritos.length&&!z.calles.length)throw new Error('vino vacío');
+  const c=await caches.open(LGC);await c.put(durl('lugares.json'),new Response(JSON.stringify(z),{headers:{'Content-Type':'application/json'}}));
+  if(!ZD)ZD=z;parent.postMessage({t:'datos'},'*');
+  dmsg(`<b>Listo ✓</b> ${z.distritos.length} distritos y ${z.calles.length} calles y carriles guardados. Tocá 🧭 para usarlos.`);setTimeout(()=>dmsg(null),6000);
+  if(!$('sheet').hidden&&/Bajar distritos/.test($('sheet').innerHTML))panel('lug')
+ }catch(e){dmsg('<b>No pude bajar los distritos y calles</b> ('+esc(String(e&&e.message||e)).slice(0,80)+'). Probá de nuevo en un rato.<div class="pb"><button onclick="dmsg(null);lugaresBajar()">Reintentar</button><button class="x" onclick="dmsg(null)">Cerrar</button></div>')}
+ LGB=0}
+async function lugInit(){if(ZD)return;ZD=await lugaresLocal();if(ZD)return;const cn=navigator.connection||{};if(!(cn.type==='cellular'||cn.saveData))lugaresBajar(1)}
+
 /* ===================== LUGARES: distritos y calles para marcar ===================== */
 let LDEP='San Martín',LQ='',LALL=0;const LH=L.layerGroup().addTo(map);
 const nq=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function inD(p,d){return d.r.some(r=>inZ(p,{pts:r}))}
 function distAt(p){if(!ZD)return null;return ZD.distritos.find(d=>inD(p,d))||null}
 function pLug(){
- if(!ZD)return `<p>Esta lista se arma con el mapa sin internet. Todavía no está guardado en este celular.</p><div class="pb"><button onclick="datosCheck(1)">Buscar mapa sin internet</button></div><div id="pg"></div><br><b>Distritos de ${LDEP}</b><p>${DEP[LDEP].d.map(esc).join(' · ')}</p>`;
+ if(!ZD)return `<p>Para usar esta lista, el celular tiene que bajar una sola vez los distritos, carriles y calles de tu zona (mejor con wifi). Después funciona sin internet.</p><div class="pb"><button onclick="lugaresBajar()">Bajar distritos y calles</button></div>`;
  return `<div class="tb">${Object.keys(DEP).map(k=>`<button class="${k===LDEP&&!LQ?'on':''}" onclick="LDEP='${k}';LQ='';LALL=0;panel('lug')">${k}</button>`).join('')}</div>
 <input id="lq" type="search" placeholder="Buscar distrito, carril o calle" value="${esc(LQ)}" oninput="LQ=this.value;lugList()"><div id="lugl"></div>`}
 function lugList(){const e=$('lugl');if(!e||!ZD)return;const q=nq(LQ).trim();
