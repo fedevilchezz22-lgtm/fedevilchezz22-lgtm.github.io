@@ -1,0 +1,490 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cancelados">
+<meta name="theme-color" content="#14213d"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Territorio y Clientes</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;font:16px/1.35 system-ui,-apple-system,sans-serif;color:#14213d;background:#f3f5f9}
+header{position:sticky;top:0;z-index:5;background:#14213d;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px}
+header h1{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between}
+button,input,select,textarea{font:inherit;color:inherit}
+.up{display:block;text-align:center;background:#2e9e5b;color:#fff;font-weight:700;padding:12px;border-radius:10px}
+input[type=text],input:not([type]),input[type=search],select,textarea{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8px;padding:6px 10px;background:#fff;margin-top:6px}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px}
+.ch{flex:none;border:1px solid #cfd5df;background:#fff;border-radius:20px;padding:6px 12px;font-weight:600}.ch.on{background:#14213d;color:#fff;border-color:#14213d}
+#flt{padding:0 12px}main{padding:8px 12px 90px}
+.card{background:#fff;border-radius:12px;margin:8px 0;box-shadow:0 1px 4px #0002;padding:12px}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+.sub{display:block;font-size:14px;color:#556}.bd i{display:inline-block;font-style:normal;font-size:12px;font-weight:700;background:#e8ebf2;border-radius:10px;padding:2px 8px;margin:4px 4px 0 0}
+.bd i.ok{background:#cdeedb}.bd i.no{background:#f7d0d0}
+.row{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:7px}.row>span{min-width:82px;font-size:13px;font-weight:600;color:#556}
+.ac,.tg,.bar2 button{min-height:40px;padding:0 12px;border:0;border-radius:8px;background:#14213d;color:#fff;font-weight:600;text-decoration:none;display:inline-grid;place-items:center}
+.tg{min-height:32px!important;padding:0 10px!important;font-size:14px;border-radius:16px!important}
+.acts{display:flex;gap:6px;margin:8px 0 4px}.acts .ac{flex:1;font-size:14px;padding:0 6px}
+.card input,.card textarea,.card select{font-size:15px}.ci{flex:1;width:auto!important;min-width:0;min-height:34px!important;margin-top:0!important;padding:4px 10px!important}
+.mini{display:flex;gap:14px;justify-content:flex-end;margin-top:8px}.mini button{border:0;background:none;color:#8b92a0;font-size:13px;text-decoration:underline;padding:4px}
+.cmp{font-size:14px;padding:9px 12px}.cmp .a{display:block;color:#8b92a0;text-decoration:line-through}.cmp .b{display:block;color:#0a7d3b;font-weight:600}
+#more{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 0}
+optgroup{font-weight:800}
+.tg{background:#e8ebf2;color:#14213d}.tg.on{background:#2e9e5b;color:#fff}.tg.on.neg{background:#d93a3a}
+.g{background:#8b92a0!important}.empty{text-align:center;color:#556;padding:30px 10px}
+#rev{position:fixed;inset:0;z-index:20;background:#f3f5f9;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 100px}
+#wm{position:fixed;inset:0;z-index:25;background:#f3f5f9;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px 100px}
+#rev .card.dup{opacity:.6}.ck{display:flex;gap:8px;align-items:center;font-weight:700}.ck input{width:20px;height:20px}
+.bar2{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:#fff;box-shadow:0 -2px 8px #0003}.bar2 button{flex:1}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);z-index:30;background:#14213d;color:#fff;padding:12px;border-radius:10px;text-align:center}
+.foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}.foot button{background:none;border:1px solid #8b92a0;border-radius:8px;padding:8px 12px}
+h3.h0{display:flex;justify-content:space-between;background:#14213d;color:#fff;padding:8px 12px;border-radius:8px;margin:16px 0 4px;font-size:15px}h3.h1{margin:10px 0 0;font-size:12px;color:#556;text-transform:uppercase;letter-spacing:.04em}
+input[type=number],input[type=date]{min-height:42px;border:1px solid #cfd5df;border-radius:8px;padding:6px 10px;background:#fff;margin-top:6px}
+small{display:block;text-align:center;color:#556}
+.tools{display:flex;gap:8px;margin-top:8px}.tools button{flex:1;font-size:13px;padding:0 6px;min-height:42px;border:0;border-radius:10px;background:#f2b705;color:#14213d;font:inherit;font-weight:700}
+pre.pv{white-space:pre-wrap;background:#fff;border-radius:12px;padding:12px;font:15px/1.4 system-ui;box-shadow:0 1px 4px #0002}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:12;display:flex;background:#14213d;padding-bottom:env(safe-area-inset-bottom,0px)}
+#nav button{flex:1;min-height:52px;border:0;background:none;color:#cfd5df;font:inherit;font-weight:700}#nav .on{color:#fff;background:#2a3b63}
+#mv{display:none;position:fixed;left:0;right:0;top:0;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:8;background:#fff}#mv iframe{width:100%;height:100%;border:0}
+body.mapa #mv{display:block}body.mapa header,body.mapa #chips,body.mapa #flt,body.mapa main,body.mapa .foot,body.mapa>small{display:none}
+#cs{position:fixed;left:8px;right:8px;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:15;background:#f3f5f9;border-radius:16px;max-height:68vh;overflow:auto;padding:10px;box-shadow:0 -2px 16px #0006}
+.csh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.csh button{border:0;background:#14213d;color:#fff;border-radius:8px;width:40px;height:36px;font:inherit}
+</style></head><body>
+<header><h1><span>Clientes cancelados</span><span id="cnt"></span></h1>
+<label class="up">📷 Subir capturas<input id="f" type="file" accept="image/*" multiple hidden></label><div class="tools"><button onclick="nearOn()">📍 Cercanos</button><button onclick="smart()">🧠 Ordenar inteligente</button><button onclick="colaOpen()">💬 Cola</button></div></header>
+<div id="chips"></div><div id="more" hidden></div>
+<div id="flt"><input type="search" id="q" placeholder="Buscar por nombre, código, calle o teléfono"><select id="zsel"></select><select id="csel"></select><select id="ord"><option value="zona">Ordenar: departamento → distrito → calle</option><option value="calle">Ordenar: calle o carril</option><option value="barrio">Ordenar: barrio → manzana</option><option value="nombre">Ordenar: nombre (A-Z)</option><option value="compra">Ordenar: última compra</option><option value="cerca">Ordenar: más cercanos a mí</option><option value="agenda">Ordenar: agenda (fecha)</option></select></div>
+<main id="list"></main>
+<div class="foot"><button onclick="editMain()">Mensaje principal</button><button onclick="geoManual()">Ubicar por dirección</button><button id="undo" onclick="undoSmart()" hidden>Deshacer último orden</button><button onclick="exp()">Exportar copia</button><button onclick="$('imp').click()">Importar copia</button><button onclick="delAll()">Borrar todo</button></div>
+<input id="imp" type="file" accept=".json" hidden>
+<small>Los datos quedan solo en este celular. El DNI se muestra oculto: tocalo para verlo.</small>
+<div id="mv"><iframe id="mf" allow="geolocation"></iframe></div><div id="cs" hidden></div><nav id="nav"><button id="t1" class="on" onclick="tab('cli')">👥 Clientes</button><button id="t2" onclick="tab('mapa')">🗺️ Mapa</button></nav>
+<div id="wm" hidden></div><div id="rev" hidden></div><div id="msg" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+const KEY='clientes-canc-v1';
+let C=[],P=[],F='todos',Z='',K='',Q='',MORE=false;let pos=null,SO={},CL={},OW=null,LIM=100,LSIG='';
+try{C=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{OW=null;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){msg('No se pudo guardar en este navegador')}mapRefresh()};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fd=s=>s?s.split('-').reverse().slice(0,2).join('/'):'';
+const fdf=s=>s?s.split('-').reverse().join('/'):'';
+const norm=c=>String(c||'').toUpperCase().replace(/\s/g,'');
+let mt;function msg(t){const m=$('msg');m.textContent=t;m.hidden=!t;clearTimeout(mt);if(t)mt=setTimeout(()=>m.hidden=true,5000)}
+
+/* Lee el texto de una captura de la app de la empresa y arma los clientes (sin DNI) */
+function parse(t){
+ const L=t.split('\n').map(x=>x.trim()).filter(Boolean),ix=[],out=[];
+ L.forEach((l,i)=>{if(i>0&&/^Cod[:.;]?\s*\S+/i.test(l))ix.push(i)});
+ ix.forEach((i,k)=>{
+  const blk=L.slice(i,k+1<ix.length?ix[k+1]-1:L.length);
+  const n=L[i-1].replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]/g,'').replace(/\s+/g,' ').trim();
+  const cod=(blk[0].match(/^Cod[:.;]?\s*([\w-]+)/i)||[])[1]||'',dni=((blk[0].match(/DNI[:.;]?\s*([\d.]{6,12})/i)||[])[1]||'').replace(/\D/g,'');
+  let dir='',zona='',est='',uc='',tel=[],hT=0,hD=0;
+  blk.slice(1).forEach(l=>{
+   if(/^Tel[eé]fono/i.test(l)){hT=1;(l.replace(/^Tel[eé]fono[:.]?/i,'').match(/\d[\d-]*/g)||[]).forEach(x=>{const d=x.replace(/\D/g,'');if(d.length>=7&&!tel.includes(d))tel.push(d)})}
+   else if(/^Distancia/i.test(l))hD=1;
+   else if(/^[UÚ]ltima compra/i.test(l)){const m=l.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);if(m)uc=m[3].padStart(4,'20')+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+   else if(/^(Cancelado|Activo|Moroso|Vigente|Baja)\b/i.test(l))est=l;
+   else if(!hT&&!dir)dir=l;
+   else if(hD&&!zona&&!est&&/[A-Za-z]/.test(l))zona=l.replace(/\s*San Mart[ií]n\s*$/i,'').trim()||l;
+  });
+  const a=pa(dir);out.push({n,cod,dni,dir,tel,zona,est,uc,barrio:a.bar,mz:a.mz,rev:!(hT&&est)});
+ });
+ return out}
+
+async function run(files){
+ if(!window.Tesseract)return msg('No cargó el lector. Conectate a internet y recargá la página.');
+ const all=[];let wk;
+ try{
+  msg('Preparando el lector (la primera vez tarda un poco)…');
+  wk=await Tesseract.createWorker('spa');
+  for(let i=0;i<files.length;i++){msg('Leyendo captura '+(i+1)+' de '+files.length+'…');const r=await wk.recognize(files[i]);all.push(...parse(r.data.text))}
+ }catch(e){msg('Error al leer: '+(e.message||e))}
+ if(wk)try{await wk.terminate()}catch(e){}
+ const m=new Map();
+ all.forEach(p=>{const k=norm(p.cod);if(!k)return m.set('x'+m.size+Math.random(),p);const o=m.get(k);if(!o||(o.rev&&!p.rev))m.set(k,p)});
+ P=[...m.values()].map(p=>({...p,dup:!!(p.cod&&C.find(x=>norm(x.cod)===norm(p.cod)))}));
+ const dups=P.filter(p=>p.dup);dups.forEach(mergeDup);if(dups.length)save();P=P.filter(p=>!p.dup);
+ if(P.length){msg(dups.length?dups.length+' repetidos omitidos (ya estaban cargados)':'');showRev()}else msg(dups.length?'Los '+dups.length+' clientes ya estaban cargados. No se agregó ninguno.':'No encontré clientes en esas capturas.')}
+/* un repetido no se agrega: solo completa datos que faltaban, sin pisar nada */
+function mergeDup(p){const o=C.find(x=>norm(x.cod)===norm(p.cod));if(!o)return;['n','dir','zona','uc','dni'].forEach(k=>{if(!o[k]&&p[k])o[k]=p[k]});if(!(o.tel||[]).length)o.tel=(p.tel||[]).slice()}
+
+function showRev(){
+ const r=$('rev');r.hidden=false;
+ r.innerHTML=`<h2>Revisá antes de guardar (${P.length})</h2><p>Corregí lo que se haya leído mal antes de guardar.</p>`+P.map((p,i)=>`<div class="card ${p.dup?'dup':''}"><label class="ck"><input type="checkbox" id="k${i}" ${p.dup?'':'checked'}>${p.manual?'Cliente nuevo en esta casa':p.editId?'Editando cliente':p.dup?'Ya está en tu lista':p.rev?'Revisar: puede estar cortado':'Nuevo'}</label>
+<input id="n${i}" value="${esc(p.n)}" placeholder="Nombre"><input id="c${i}" value="${esc(p.cod)}" placeholder="Código"><input id="i${i}" value="${esc(p.dni)}" placeholder="DNI" inputmode="numeric"><input id="d${i}" value="${esc(p.dir)}" placeholder="Dirección"><input id="t${i}" value="${esc(p.tel.join(' '))}" placeholder="Teléfonos" inputmode="tel"><input id="z${i}" value="${esc(p.zona)}" placeholder="Zona o distrito"><input id="b${i}" value="${esc(p.barrio)}" placeholder="Barrio (opcional)"><input id="m${i}" value="${esc(p.mz)}" placeholder="Manzana (opcional)">${p.manual?`<select id="e${i}"><option value="cn">Cancelado (terminó de pagar)</option><option value="c">Pagando (con cuotas)</option><option value="dud">Dudoso</option><option value="no">No salió / no es cliente</option></select>`:''}</div>`).join('')
+ +`<div class="bar2"><button onclick="saveRev()">Guardar seleccionados</button><button class="g" onclick="$('rev').hidden=true;P=[]">Cancelar</button></div>`}
+let FIX=[];
+function saveRev(){
+ let n=0;FIX=[];
+ P.forEach((p,i)=>{if(!$('k'+i).checked)return;
+  const o={cod:$('c'+i).value.trim(),n:$('n'+i).value.trim(),dir:$('d'+i).value.trim(),tel:$('t'+i).value.split(/[\s,;]+/).map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=7),zona:$('z'+i).value.trim(),uc:p.uc,dni:$('i'+i).value.replace(/\D/g,''),barrio:$('b'+i).value.trim(),mz:$('m'+i).value.trim()};
+  if(p.manual){o.lat=p.lat;o.lng=p.lng;o.poly=p.poly;o.gq='casa';o.t=$('e'+i).value;if(o.t==='c')o.comp='si'}
+  if(p.editId){const e=C.find(x=>x.id===p.editId);if(e.nv&&(o.dir!==e.dir||o.zona!==(e.zona==='Ciudad'?e.dep:e.zona))){o.dir0=o.dir;o.zona0=o.zona;o.dep='';o.nv=0}Object.assign(e,o);FIX.push(e.id);return}
+  const old=o.cod&&C.find(x=>norm(x.cod)===norm(o.cod));
+  if(old){['n','dir','zona','uc','dni','barrio','mz'].forEach(k=>{if(!old[k])old[k]=o[k]});o.tel.forEach(t=>{if(!old.tel.includes(t))old.tel.push(t)})}
+  else{const id=Date.now().toString(36)+i;C.push({id,...o,vis:'',lla:'',ate:'',rec:'',nota:''});FIX.push(id);n++}});
+ if(C.some(c=>c.nv))fixSome(FIX);FIX=[];
+ save();P=[];$('rev').hidden=true;render();closeCs();msg(n+' clientes nuevos guardados')}
+
+function pa(d){d=String(d||'').toUpperCase();let bar='',mz='',m;
+ const BR=/\b(?:B[°º]|B\.|BO\.?|BARRIO)\s*[A-Z0-9ÁÉÍÓÚÑ .'-]+?(?=\s+(?:MZA?\.?|MANZANA|MANZ\.?|CASA|CS|LOTE|CALLE|N[°º])\b|$)/,MZ=/\b(?:MZA?\.?|MANZANA|MANZ\.?)\s*[A-Z0-9]+/;
+ if(m=d.match(BR))bar=m[0].replace(/^(?:B[°º]|B\.|BO\.?|BARRIO)\s*/,'').trim();
+ if(m=d.match(MZ))mz=m[0].replace(/^[A-Z.]+\s*/,'').trim();
+ let c=d.replace(BR,'').replace(MZ,'').replace(/\b(?:CASA|CS)\b\.?\s*\d+/,'').trim();
+ const nm=c.match(/\s(\d{1,5})\s*$/),num=nm?+nm[1]:0;
+ c=c.replace(/\s+\d{1,5}\s*$/,'').replace(/\s+(S\/?\s?N|S_N|SN)\s*$/,'').trim();
+ return{bar,mz,calle:c,num}}
+const B=c=>c.barrio?c.barrio:pa(c.dir).bar,M=c=>c.mz?c.mz:pa(c.dir).mz;
+const cmp=(a,b)=>(!a)-(!b)||String(a).localeCompare(String(b),'es',{numeric:true});
+const numOf=c=>c.nv?(+c.num||0):pa(c.dir).num;
+const ORD={
+ zona:{k:c=>{const z=zoneOf(c);return[z.dep?String(DORD(z.dep)+1):'',z.n==='Ciudad'?' ':z.n,calleOf(c)||(B(c)?'~'+B(c):''),numOf(c)]},h:[c=>{const z=zoneOf(c);return z.n?(z.dep?z.dep+' · ':'')+z.n:z.dep?z.dep+' · sin distrito':'Sin distrito'},c=>calleOf(c)||(B(c)?'Barrio '+B(c):'Sin calle')]},
+ calle:{k:c=>[calleOf(c),numOf(c)],h:[c=>calleOf(c)||'Sin calle']},
+ barrio:{k:c=>[B(c),M(c),pa(c.dir).calle,pa(c.dir).num],h:[c=>B(c)?'Barrio '+B(c):'Sin barrio',c=>M(c)?'Manzana '+M(c):'']},
+ nombre:{k:c=>[c.n],h:[]},
+ compra:{k:c=>[c.uc?String(1e8-parseInt(c.uc.replace(/-/g,''))).padStart(9,'0'):''],h:[]}};
+ORD.cerca={k:c=>[c.lat!=null&&pos?String(Math.round(dist(pos,c))).padStart(8,'0'):''],h:[]};
+ORD.agenda={k:c=>[c.ag||''],h:[c=>c.ag?(c.ag===hoy()?'Hoy':c.ag<hoy()?'Vencidos':dn(c.ag)+' '+fd(c.ag)):'Sin agenda']};
+let O='zona';
+function grp(l){const o=ORD[O];
+ l=l.slice().sort((a,b)=>{const x=o.k(a),y=o.k(b);for(let i=0;i<x.length;i++){const r=cmp(x[i],y[i]);if(r)return r}return 0});window.VIS=l;
+ const cnt={};if(o.h[0])l.forEach(c=>{const h=o.h[0](c);cnt[h]=(cnt[h]||0)+1});
+ let p=[],s='';
+ l.slice(0,LIM).forEach(c=>{o.h.forEach((f,i)=>{const h=f(c);if(h&&h!==p[i]){p[i]=h;p.length=i+1;s+=`<h3 class="h${i}">${esc(h)}${i===0?' <span>'+cnt[h]+'</span>':''}</h3>`}});s+=card(c)});
+ return s+(l.length>LIM?`<div class="card" style="text-align:center"><button class="tg" onclick="LIM+=100;render()">Mostrar 100 más (${LIM} de ${l.length})</button></div>`:'')}
+const flt={todos:()=>1,sinm:c=>stat(c).k==='sin',marc:c=>stat(c).k!=='sin',cerca:c=>pos&&c.lat!=null&&dist(pos,c)<=5000,mor:c=>!!c.mor,hoyag:c=>c.ag===hoy(),ag:c=>!!c.ag,wsp:c=>!c.wsp,resp:c=>c.wsp&&!c.wres,rc:c=>c.comp==='si',llamar:c=>!c.lla,visitar:c=>!c.vis,si:c=>c.rec==='si',luego:c=>c.rec==='luego',no:c=>c.rec==='no'};
+const CH1=[['todos','Todos'],['hoyag','Para hoy'],['si','Quieren volver'],['luego','Más adelante']],CH2=[['llamar','Por llamar'],['visitar','Por visitar'],['no','No quieren'],['mor','Morosos'],['wsp','Sin WhatsApp'],['resp','Esperando respuesta'],['rc','Recompraron'],['ag','Agendados'],['cerca','Cercanos (5 km)'],['sinm','Sin marcar'],['marc','Marcados']];
+function chips(){
+ $('cnt').textContent=C.length+' en lista'+(C.some(flt.hoyag)?' · '+C.filter(flt.hoyag).length+' para hoy':'');
+ const b=([k,t])=>`<button class="ch${F===k?' on':''}" onclick="chip('${k}')">${t} ${C.filter(flt[k]).length}</button>`,x=CH2.find(c=>c[0]===F);
+ $('chips').innerHTML=CH1.map(b).join('')+(x&&!MORE?b(x):'')+`<button class="ch${MORE?' on':''}" onclick="MORE=!MORE;chips()" aria-label="Más filtros">⋯</button>`;
+ $('more').hidden=!MORE;$('more').innerHTML=MORE?CH2.map(b).join(''):''}
+/* Selectores de distrito y de calle/carril, separados por departamento */
+function pickers(){
+ const zk=c=>{const z=zoneOf(c);return z.n?z.dep+'|'+z.n:''},zc={},cc={};
+ C.forEach(c=>{const k=zk(c);if(k)zc[k]=(zc[k]||0)+1;const cl=calleOf(c);if(cl&&(!Z||k===Z)){const d=zoneOf(c).dep||'Sin departamento',kk=d+'|'+cl;cc[kk]=(cc[kk]||0)+1}});
+ const og=(o,sel,lab)=>{const g={};Object.keys(o).forEach(k=>{const[d,n]=k.split('|');(g[d]=g[d]||[]).push([k,n])});
+  return Object.keys(g).sort((a,b)=>DORD(a)-DORD(b)||cmp(a,b)).map(d=>`<optgroup label="${esc(d)}">`+g[d].sort((a,b)=>a[1]==='Ciudad'?-1:b[1]==='Ciudad'?1:cmp(a[1],b[1])).map(([k,n])=>`<option value="${esc(k)}"${k===sel?' selected':''}>${esc(lab(n,d))} (${o[k]})</option>`).join('')+'</optgroup>').join('')};
+ if(Z&&!zc[Z])Z='';if(K&&!cc[K])K='';
+ const sd=C.filter(c=>!zk(c)).length;
+ $('zsel').innerHTML='<option value="">Todos los distritos</option>'+og(zc,Z,(n,d)=>n==='Ciudad'?'Ciudad de '+d:n)+(sd?`<option value="-"${Z==='-'?' selected':''}>Sin distrito (${sd})</option>`:'');
+ $('csel').innerHTML='<option value="">Todas las calles y carriles</option>'+og(cc,K,n=>n)}
+function render(){
+ const sg=F+'|'+Z+'|'+K+'|'+Q+'|'+O;if(sg!==LSIG){LSIG=sg;LIM=100}
+ window.VIS=[];chips();pickers();
+ let un=0;try{un=!!localStorage.getItem('clientes-undo')}catch(e){}$('undo').hidden=!un;
+ const zk=c=>{const z=zoneOf(c);return z.n?z.dep+'|'+z.n:'-'};
+ const q=Q.toLowerCase(),l=C.filter(c=>flt[F](c)&&(!Z||zk(c)===Z)&&(!K||(zoneOf(c).dep||'Sin departamento')+'|'+calleOf(c)===K)&&(!q||(c.n+' '+c.cod+' '+(c.dni||'')+' '+c.dir+' '+(c.dir0||'')+' '+(B(c)||'')+' '+c.tel.join(' ')).toLowerCase().includes(q)));
+ const sinO=C.filter(c=>!c.nv).length;
+ $('list').innerHTML=(sinO&&C.length?`<div class="card" style="background:#fff7d6"><b>${sinO} clientes con direcciones sin ordenar.</b><br><small style="text-align:left">Tocá 🧠 Ordenar inteligente para corregirlas y agruparlas por distrito y calle.</small></div>`:'')+(l.length?grp(l):'<p class="empty">'+(C.length?'No hay clientes con ese filtro.':'Subí capturas con el botón 📷 para armar tu lista.')+'</p>')}
+/* ===== Cercanos, ruta inteligente y agenda ===== */
+const dist=(a,b)=>{const r=Math.PI/180,x=(b.lng-a.lng)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return 6371000*Math.hypot(x,y)};
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dn=s=>['dom','lun','mar','mié','jue','vie','sáb'][new Date(s+'T12:00:00').getDay()];
+const kmt=c=>{const d=dist(pos,c);return(c.gq==='gps'||c.gq==='casa'?'':'~')+(d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km')};
+const agl=c=>(c.agt==='llamada'?'Llamar ':'Visitar ')+(c.ag===hoy()?'hoy':c.ag<hoy()?'(vencido '+fd(c.ag)+')':dn(c.ag)+' '+fd(c.ag));
+function chip(k){if(k==='cerca'){nearOn();return}F=k;render()}
+function gps(ok,bad){
+ if(!navigator.geolocation){msg('Este navegador no tiene ubicación');bad&&bad();return}
+ navigator.geolocation.getCurrentPosition(q=>{pos={lat:q.coords.latitude,lng:q.coords.longitude};ok&&ok(pos)},()=>{msg('No pude obtener tu ubicación. Revisá el permiso en los ajustes.');bad&&bad()},{enableHighAccuracy:true,timeout:15000})}
+function nearOn(){msg('Buscando tu ubicación…');gps(()=>{const n=C.filter(flt.cerca).length;F='cerca';O='cerca';$('ord').value='cerca';render();
+ msg(n?n+' clientes a menos de 5 km (el ~ es ubicación aproximada)':C.some(c=>c.lat!=null)?'No hay clientes ubicados a menos de 5 km.':'Todavía no ubiqué a ningún cliente. Usá "Ubicar en mapa" en cada cliente o "Ubicar por dirección" (abajo de todo).')})}
+function setloc(id){msg('Tomando tu ubicación…');gps(p=>{const c=C.find(x=>x.id===id);c.lat=p.lat;c.lng=p.lng;c.gq='gps';c.poly=null;save();render();msg('Ubicación guardada para este cliente')})}
+function agset(id,v){const c=C.find(x=>x.id===id),d=new Date();
+ c.ag=v===0?isoD(d):v===1?(d.setDate(d.getDate()+1),isoD(d)):v==='sab'?(d.setDate(d.getDate()+(((6-d.getDay()+7)%7)||7)),isoD(d)):v||'';
+ save();chips();redraw(id)}
+/* Ubicar por dirección con OpenStreetMap (aproximado: calle o distrito si no hay número) */
+const BB='&viewbox=-69.01,-32.72,-67.95,-33.73&bounded=1',sl=()=>new Promise(r=>setTimeout(r,1100));
+async function geoQ(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar'+BB+'&q='+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();return j[0]?{lat:+j[0].lat,lng:+j[0].lon}:null}
+async function geoAll(){
+ const l=C.filter(c=>c.lat==null&&!c.gt);if(!l.length)return msg('No hay clientes para ubicar por dirección');
+ if(!navigator.onLine)return msg('Sin internet: no puedo ubicar por dirección.');
+ for(let i=0;i<l.length;i++){const c=l[i],a=pa(c.dir),cl=(calleOf(c)||a.calle||'').trim(),zz=zoneOf(c),z=zz.n==='Ciudad'?zz.dep:zz.n?zz.n+', '+zz.dep:(c.zona||'');a.num=numOf(c)||a.num;msg('Ubicando '+(i+1)+' de '+l.length+'…');
+  let r=null,q='';
+  try{
+   if(a.num>0&&cl){r=await geoQ(cl+' '+a.num+', '+z+', Mendoza');q='dir';await sl()}
+   if(!r&&cl){r=await geoQ(cl+', '+z+', Mendoza');q='calle';await sl()}
+   if(!r&&z){r=await geoQ(z+', Mendoza');q='zona';await sl()}
+  }catch(e){save();return msg('Se cortó la búsqueda. Probá de nuevo con mejor señal.')}
+  c.gt=1;if(r){c.lat=r.lat;c.lng=r.lng;c.gq=q}
+  if(i%5===4)save()}
+ save();render();msg('Listo: ubicación aproximada de tus clientes cargada')}
+function geoManual(){C.forEach(c=>{if(c.lat==null)c.gt=0});geoAll()}
+/* ===== Ordenar inteligente: corrige direcciones y distritos para que todo quede con el mismo formato ===== */
+const DIST={
+ 'San Martín':['Ciudad','Alto Salvador','Alto Verde','Buen Orden','Chapanay','Chivilcoy','El Central','El Divisadero','El Espino','El Ramblón','Las Chimbas','Montecaseros','Nueva California','Palmira','Tres Porteñas'],
+ 'Junín':['Ciudad','Algarrobo Grande','Alto Verde','Ingeniero Giagnoni','La Colonia','Los Barriales','Medrano','Mundo Nuevo','Phillips','Rodríguez Peña'],
+ 'Rivadavia':['Ciudad','Andrade','El Mirador','La Central','La Libertad','Los Árboles','Los Campamentos','Los Huarpes','Medrano','Mundo Nuevo','Reducción','Santa María de Oro'],
+ 'Lavalle':['Costa de Araujo','Villa Tulumaya','Jocolí','Gustavo André','El Plumero','La Pega','Tres de Mayo','El Chilcal','La Holanda'],
+ 'Santa Rosa':['Las Catitas','La Dormida','Doce de Octubre','Villa Santa Rosa','Ñacuñán'],
+ 'La Paz':['Villa La Paz','Desaguadero'],
+ 'Maipú':['Fray Luis Beltrán','Rodeo del Medio','San Roque','Russell','Lunlunta','Barrancas','Coquimbito','Gutiérrez']};
+const DEPS=Object.keys(DIST),DORD=d=>{const i=DEPS.indexOf(d);return i<0?9:i};
+const nk=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const DEPK=[['GENERAL SAN MARTIN','San Martín'],['GRAL SAN MARTIN','San Martín'],['SAN MARTIN','San Martín'],['JUNIN','Junín'],['RIVADAVIA','Rivadavia'],['LAVALLE','Lavalle'],['SANTA ROSA','Santa Rosa'],['LA PAZ','La Paz'],['MAIPU','Maipú'],['MENDOZA',''],['MZA','']];
+const ALIAS={'CENTRO':'Ciudad','GIAGNONI':'Ingeniero Giagnoni','ING GIAGNONI':'Ingeniero Giagnoni','BARRIALES':'Los Barriales','LA REDUCCION':'Reducción','ARBOLES':'Los Árboles','CAMPAMENTOS':'Los Campamentos','CATITAS':'Las Catitas','BELTRAN':'Fray Luis Beltrán','PHILIPPS':'Phillips','PHILIPS':'Phillips','STA MARIA DE ORO':'Santa María de Oro','RAMBLON':'El Ramblón','DIVISADERO':'El Divisadero','ESPINO':'El Espino','CHIMBAS':'Las Chimbas','MIRADOR':'El Mirador','COSTA DE ARAUJO':'Costa de Araujo','TULUMAYA':'Villa Tulumaya','12 DE OCTUBRE':'Doce de Octubre'};
+const DL=[];DEPS.forEach(dep=>DIST[dep].forEach(n=>DL.push({n,dep,k:nk(n)})));
+for(const a in ALIAS)DEPS.forEach(dep=>{if(DIST[dep].includes(ALIAS[a]))DL.push({n:ALIAS[a],dep,k:a})});
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+const letras=s=>(String(s).match(/[A-Z]/g)||[]).length;
+/* Devuelve el distrito real {n,dep} a partir de lo que vino escrito (o null si es basura) */
+function canonZ(raw,hint,strict){
+ let t=nk(raw).replace(/^(DISTRITO|DTO|LOCALIDAD|LOC)\s+/,''),dep=hint||'';
+ for(let ch=1;ch;){ch=0;for(const[k,d]of DEPK){if(t===k){if(d&&!dep)dep=d;t='';break}if(t.endsWith(' '+k)){t=t.slice(0,-k.length-1).trim();if(d&&!dep)dep=d;ch=1;break}}}
+ t=t.replace(/\s+(DE|DEL)$/,'').replace(/^CIUDAD( DE)?$/,'CIUDAD').trim();
+ if(!t)return dep&&DIST[dep]&&DIST[dep].includes('Ciudad')?{n:'Ciudad',dep}:null;
+ if(letras(t)<3)return null;
+ let best=null,bs=9;
+ for(const x of DL){let s=9;
+  if(x.k===t)s=0;
+  else{const tol=strict?(x.k.length>=7?1:0):(x.k.length>=8?2:x.k.length>=5?1:0),l=lev(t,x.k);if(l<=tol)s=l;
+   else if(!strict&&x.k.length>=5&&(' '+t+' ').includes(' '+x.k+' '))s=.5+(t.length-x.k.length)/100}
+  if(s<9&&dep&&x.dep!==dep)s+=.3;
+  if(s<bs){bs=s;best=x}}
+ return best?{n:best.n,dep:best.dep}:null}
+/* Separa una dirección en calle, número, barrio, manzana, casa y referencia */
+const TIPOS=[[/^(CALLE|CALL|CLLE|CL|C)\b\.?\s*/,''],[/^(CARRIL|CARR|CAR|CRRIL|CRL)\b\.?\s*/,'Carril'],[/^(AVENIDA|AVDA|AV)\b\.?\s*/,'Avenida'],[/^(CALLEJON|CJON|CALLEJ)\b\.?\s*/,'Callejón'],[/^(PASAJE|PJE|PSJE)\b\.?\s*/,'Pasaje'],[/^(DIAGONAL|DIAG)\b\.?\s*/,'Diagonal']];
+const SMALL=new Set(['de','del','la','las','los','y','el','e','a','al']);
+let WACC={};
+function tc(s){return s.toLowerCase().split(' ').filter(Boolean).map((w,i)=>{if(i&&SMALL.has(w))return w;const a=WACC[nk(w)];if(a)return a;return w.charAt(0).toUpperCase()+w.slice(1)}).join(' ')}
+function dirParts(dir){
+ const U=String(dir||'').toUpperCase().replace(/\s+/g,' ').trim();
+ let A=[...U].map(ch=>ch.normalize('NFD')[0]).join(''),B=U;
+ const o={bar:'',mz:'',casa:'',lote:'',num:'',sn:0,ref:'',zh:null,tipo:'',core:''};
+ const cut=(re,g)=>{const m=A.match(re);if(!m)return'';const i=m.index,j=i+m[0].length,v=g?B.substr(i+m[0].indexOf(m[g]),m[g].length):m[0];A=A.slice(0,i)+' '+A.slice(j);B=B.slice(0,i)+' '+B.slice(j);return v.trim()};
+ o.ref=cut(/[,(]?\s*\b(FRENTE|AL LADO|ESQ|ESQUINA|ENTRE|CERCA|DETRAS|ATRAS|PASANDO|ANTES DE|DESPUES DE|AL FONDO|FONDO)\b.*$/);
+ o.bar=cut(/\b(?:B[°º]|B\.|BO\.?|BARRIO|BRIO\.?)\s*([A-Z0-9 .'-]+?)(?=\s*(?:,|\bMZA?\b|\bMZNA\b|\bMANZANA\b|\bMANZ\b|\bCASA\b|\bCS\b|\bLOTE\b|\bLT\b|\bCALLE\b|\bCARRIL\b|\bN[°º]|$))/,1);
+ o.mz=cut(/\b(?:MZA?|MZNA|MANZANA|MANZ)\b\.?\s*([A-Z0-9]{1,4})\b/,1);
+ o.casa=cut(/\b(?:CASA|CS)\b\.?\s*(?:N[°º]\s*)?(\d{1,4}[A-Z]?)\b/,1);
+ o.lote=cut(/\b(?:LOTE|LT)\b\.?\s*(\d{1,4})\b/,1);
+ if(cut(/\bS\s*\/\s*N[°º]?\b|\bS\.\s?N\b\.?|\bS\/NRO\b|\bSN\b|\bSIN N(UMERO|RO)?\b|\bS_N\b/))o.sn=1;
+ /* número: el último que no sea parte del nombre (Ruta 7, 25 de Mayo, Km 10) */
+ const re=/(?:\bN[°º]\s*|\bNRO\.?\s*|#\s*)?\b(\d{1,5})\b/g;let m,last=null;
+ while(m=re.exec(A)){const pre=A.slice(0,m.index).trim().split(' ').pop(),post=A.slice(m.index+m[0].length).trim().split(' ')[0];if(/^(RUTA|RN|RP|R|KM|N|P|NAC|PROV|NACIONAL|PROVINCIAL)$/.test(pre.replace(/\./g,''))||/^(DE|DEL)$/.test(post))continue;last=m}
+ if(last){o.num=last[1];A=A.slice(0,last.index)+' '+A.slice(last.index+last[0].length);B=B.slice(0,last.index)+' '+B.slice(last.index+last[0].length)}
+ const cl=s=>s.replace(/[,;]+/g,' ').replace(/\s+/g,' ').replace(/^[\s.\-–,]+|[\s.\-–,]+$/g,'').trim();
+ A=cl(A);B=cl(B);
+ /* distrito o departamento escrito al final de la dirección */
+ for(let ch=1;ch;){ch=0;const w=A.split(' ');
+  for(let k=Math.min(4,w.length-1);k>=1;k--){const suf=w.slice(-k).join(' '),rest=w.slice(0,-k).join(' ');
+   const core=TIPOS.reduce((s,[r])=>s.replace(r,''),rest).trim();if(letras(core)<3&&!/\d/.test(core))continue;
+   const dk=DEPK.find(x=>x[0]===suf),z=dk?null:canonZ(suf,'',1);
+   if(dk||z){if(z&&!o.zh)o.zh=z;if(dk&&dk[1]&&!o.dep)o.dep=dk[1];const n=rest.length;A=cl(A.slice(0,n));B=cl(B.slice(0,n));ch=1;break}}}
+ /* tipo de calle */
+ const rt=A.match(/^(?:RUTA|R)\s*\.?\s*(NACIONAL|NAC|N|PROVINCIAL|PROV|P)?\.?\s*(?:N[°º]\s*)?(\d{1,3})\b/)||A.match(/^R\.?\s?([NP])\.?\s*(\d{1,3})\b/)||A.match(/^(RN|RP)\s*(\d{1,3})\b/);
+ if(rt){const k=(rt[1]||'')[0];o.tipo='Ruta';o.core=(k==='N'||rt[1]==='RN'?'Nacional ':k==='P'||rt[1]==='RP'?'Provincial ':'')+rt[2];const rest=cl(A.slice(rt[0].length));if(rest)o.ref=(o.ref?o.ref+' ':'')+tc(B.slice(B.length-rest.length));return o}
+ for(const[r,t]of TIPOS){const m=A.match(r);if(m){o.tipo=t;A=A.slice(m[0].length);B=B.slice(m[0].length);break}}
+ o.core=tc(cl(B).replace(/^(DE|DEL)\s+/,''));
+ if(o.bar)o.bar=tc(o.bar.replace(/[.]+$/,''));
+ return o}
+const fullCalle=(t,core)=>core?(t?t+' ':'')+core:'';
+/* Arma el plan de cambios para toda la lista: mismo formato de calle y distrito real */
+function planAll(){
+ WACC={};const addW=n=>String(n).split(' ').forEach(w=>{if(/[áéíóúñÁÉÍÓÚÑ]/.test(w))WACC[nk(w)]=w});
+ DL.forEach(x=>addW(x.n));DEPS.forEach(addW);if(ZD)ZD.calles.forEach(x=>addW(x.n));
+ const OS={};if(ZD)ZD.calles.forEach(x=>{const p=dirParts(x.n);const k=x.dep+'|'+nk(p.tipo==='Ruta'?'Ruta '+p.core:p.core);if(!OS[k])OS[k]={t:p.tipo,c:p.core}});
+ const R=C.map(c=>{const p=dirParts(c.dir0||c.dir);let z=canonZ(c.zona0!=null?c.zona0:c.zona,c.dep||p.dep);
+  if(!z||!z.n){const a=p.zh||(c.lat!=null?zdAt(c):null);if(a)z={n:a.n,dep:a.dep}}
+  if(!z&&p.dep)z={n:'',dep:p.dep};
+  return{c,p,z:z||{n:'',dep:''}}});
+ /* si no se sabe el distrito, uso el más común entre los vecinos de la misma calle */
+ const ck=r=>nk(r.p.tipo==='Ruta'?'Ruta '+r.p.core:r.p.core),VZ={};
+ R.forEach(r=>{if(r.p.core&&r.z.n){const k=ck(r),v=r.z.dep+'|'+r.z.n;(VZ[k]=VZ[k]||{})[v]=(VZ[k][v]||0)+1}});
+ R.forEach(r=>{if(r.z.n||!r.p.core||!VZ[ck(r)])return;const o=VZ[ck(r)],l=Object.keys(o).filter(v=>!r.z.dep||v.startsWith(r.z.dep+'|')).sort((a,b)=>o[b]-o[a]);if(l.length){const[d,n]=l[0].split('|');r.z={n,dep:d}}});
+ /* agrupa calles iguales o casi iguales del mismo departamento */
+ const G={};R.forEach(r=>{if(!r.p.core)return;const k=r.z.dep+'|'+nk(r.p.tipo==='Ruta'?'Ruta '+r.p.core:r.p.core);(G[k]=G[k]||[]).push(r)});
+ const ks=Object.keys(G).sort((a,b)=>G[b].length-G[a].length),to={};
+ ks.forEach((k,i)=>{const[d,c]=k.split('|');if(c.length<5)return;for(let j=0;j<i;j++){const[d2,c2]=ks[j].split('|');if(d2===d&&!to[ks[j]]&&lev(c,c2)<=1&&G[ks[j]].length>=G[k].length){to[k]=ks[j];break}}});
+ for(const k in to){G[to[k]].push(...G[k]);delete G[k]}
+ for(const k in G){const l=G[k],os=OS[k];let t,core;
+  if(os){t=os.t;core=os.c}
+  else{const ft={},fc={};l.forEach(r=>{ft[r.p.tipo]=(ft[r.p.tipo]||0)+1;fc[r.p.core]=(fc[r.p.core]||0)+1});
+   const tt=Object.keys(ft).filter(Boolean).sort((a,b)=>ft[b]-ft[a]);t=tt[0]||'';core=Object.keys(fc).sort((a,b)=>fc[b]-fc[a]||b.length-a.length)[0]}
+  l.forEach(r=>r.calle=fullCalle(t,core))}
+ return R.map(r=>{const p=r.p,calle=r.calle||'';
+  const parts=[calle?calle+' '+(p.num||'s/n'):p.num?'N° '+p.num:'',p.bar?'B° '+p.bar:'',p.mz?'Mz '+p.mz:'',p.casa?'Casa '+p.casa:'',p.lote?'Lote '+p.lote:''].filter(Boolean);
+  let dir=parts.join(', ');if(p.ref)dir+=(dir?' (':'')+p.ref.toLowerCase().replace(/^[,(\s]+|[)\s]+$/g,'')+(dir?')':'');
+  if(!dir)dir=r.c.dir0||r.c.dir;
+  return{c:r.c,dir,calle,num:p.num,barrio:p.bar||r.c.barrio||'',mz:p.mz||r.c.mz||'',zona:r.z.n,dep:r.z.dep}})}
+function zdAt(c){if(!ZD)return null;const ins=(r)=>{let i=false;for(let a=0,b=r.length-1;a<r.length;b=a++){if((r[a][0]>c.lat)!==(r[b][0]>c.lat)&&c.lng<(r[b][1]-r[a][1])*(c.lat-r[a][0])/(r[b][0]-r[a][0])+r[a][1])i=!i}return i};
+ const d=ZD.distritos.find(d=>d.r.some(ins));return d?(canonZ(d.n,d.dep)||{n:d.n,dep:d.dep}):null}
+function applyPlan(x){const c=x.c;if(c.dir0==null)c.dir0=c.dir;if(c.zona0==null)c.zona0=c.zona||'';c.dir=x.dir;c.calle=x.calle;c.num=x.num;c.barrio=x.barrio;c.mz=x.mz;c.zona=x.zona;c.dep=x.dep;c.nv=1}
+let PLAN=null;
+function smart(){
+ PLAN=planAll();
+ const ch=PLAN.filter(x=>x.dir!==x.c.dir||x.zona!==(x.c.zona||'')||x.dep!==(x.c.dep||'')||!x.c.nv);
+ const nd=PLAN.filter(x=>!x.zona).length,nz=new Set(PLAN.filter(x=>x.zona).map(x=>x.dep+x.zona)).size,nc=new Set(PLAN.filter(x=>x.calle).map(x=>x.dep+x.calle)).size;
+ const w=$('wm');w.hidden=false;
+ w.innerHTML=`<h2>🧠 Ordenar inteligente</h2><p>Corrijo las direcciones para que todas tengan el mismo formato (ej: <b>Bayo s/n</b>) y dejo solo distritos reales, separados por departamento.</p>
+<div class="card"><b>${ch.length}</b> clientes con cambios · <b>${nz}</b> distritos · <b>${nc}</b> calles y carriles${nd?' · <b>'+nd+'</b> sin distrito (no se pudo saber)':''}</div>
+${ch.slice(0,300).map(x=>`<div class="card cmp"><b>${esc(x.c.n)||'Sin nombre'}</b><span class="a">${esc(x.c.dir0||x.c.dir)}${x.c.zona0!=null?(x.c.zona0?' · '+esc(x.c.zona0):''):(x.c.zona?' · '+esc(x.c.zona):'')}</span><span class="b">→ ${esc(x.dir)} · ${x.zona?esc(zt({n:x.zona,dep:x.dep})):'<i>sin distrito</i>'}</span></div>`).join('')}${ch.length>300?'<small>… y '+(ch.length-300)+' más</small>':''}
+<small>No se borra nada: la dirección original queda guardada y podés deshacer.</small>
+<div class="bar2"><button onclick="smartOk()">Aplicar cambios</button><button class="g" onclick="$('wm').hidden=true;PLAN=null">Cancelar</button></div>`}
+function smartOk(){if(!PLAN)return;try{localStorage.setItem('clientes-undo',JSON.stringify(C))}catch(e){}
+ PLAN.forEach(applyPlan);PLAN=null;$('wm').hidden=true;O='zona';$('ord').value='zona';F='todos';Z='';K='';save();render();msg('Listo: direcciones corregidas y clientes agrupados por departamento, distrito y calle')}
+function undoSmart(){let u=null;try{u=JSON.parse(localStorage.getItem('clientes-undo'))}catch(e){}if(!u)return msg('No hay nada para deshacer');
+ if(!confirm('¿Volver a como estaba la lista antes del último "Ordenar inteligente"? Los cambios que hiciste después se pierden.'))return;C=u;localStorage.removeItem('clientes-undo');save();render();msg('Listo, volví a la lista anterior')}
+/* aplica el formato a clientes nuevos o editados, usando los nombres que ya tenés */
+function fixSome(ids){if(!ids.length)return;const s=new Set(ids);planAll().forEach(x=>{if(s.has(x.c.id))applyPlan(x)})}
+const ZC={};
+function zoneOf(c){if(c.nv)return{n:c.zona||'',dep:c.dep||''};const k=(c.zona||'')+'|'+(c.dep||'');return ZC[k]||(ZC[k]=canonZ(c.zona,c.dep)||{n:'',dep:''})}
+const zt=z=>z.n==='Ciudad'?'Ciudad de '+z.dep:z.n+(z.dep&&z.dep!=='San Martín'?' ('+z.dep+')':'');
+const calleOf=c=>c.nv?c.calle||'':pa(c.dir).calle;
+let ZD=null;async function loadZD(){try{const id=localStorage.getItem('mapa-datos-id');if(!id||!window.caches)return;const ca=await caches.open('mapa-datos-'+id),r=await ca.match(new URL('datos/zonas.json',location.href).href);if(r)ZD=await r.json()}catch(e){}}
+loadZD();
+
+/* Cola de WhatsApp: abre un chat tras otro con el mensaje escrito. Cada mensaje lo enviás vos. */
+let Q2=[],QI=0;
+function colaOpen(){
+ const l=(window.VIS||[]).filter(c=>waOf(c)&&c.rec!=='no'&&c.wsp!==hoy());
+ if(!l.length)return msg('No hay clientes para la cola con este filtro (sin celular, ya escritos hoy o que no quieren volver a comprar).');
+ Q2=l.slice(0,30);QI=0;
+ if(l.length>30)msg('Son '+l.length+'. Armé una tanda de 30 para cuidar tu número; después podés repetir.');
+ colaDraw()}
+function colaDraw(){const w=$('wm'),c=Q2[QI];w.hidden=false;
+ if(!c){w.innerHTML='<h2>Cola terminada ✓</h2><p>Abriste '+QI+' chats. Los que respondan, marcalos en cada cliente.</p><div class="bar2"><button onclick="$(\'wm\').hidden=true;render()">Cerrar</button></div>';return}
+ WC=c;
+ w.innerHTML=`<h2>Cola de WhatsApp · ${QI+1} de ${Q2.length}</h2><div class="card"><b>${esc(c.n)||'Sin nombre'}</b><br>${esc(c.dir)}${c.zona?' · '+esc(c.zona):''}</div><pre class="pv">${esc(wtext(0))}</pre><small>Se abre WhatsApp con el mensaje escrito. Apretá enviar y volvé a esta app para el siguiente.</small><div class="bar2"><button onclick="colaSend()">Abrir chat y seguir</button><button class="g" onclick="QI++;colaDraw()">Saltear</button><button class="g" onclick="$('wm').hidden=true;render()">Parar</button></div>`}
+function colaSend(){const c=Q2[QI];if(!c)return;WC=c;const t=wtext(0),u=waOf(c);c.wsp=hoy();save();QI++;window.open(u+'?text='+encodeURIComponent(t),'_blank');setTimeout(colaDraw,500)}
+/* Números compartidos: si varios clientes tienen el mismo celular, solo uno recibe el WhatsApp (el de compra más reciente, o el que elijas) */
+const n10=t=>{const d=String(t).replace(/\D/g,'').replace(/^0+/,'');return d.length>10?d.slice(-10):d};
+const ucK=c=>c.uc?String(1e8-parseInt(c.uc.replace(/-/g,''))).padStart(9,'0'):'';
+function owners(){const g={},o={};
+ C.forEach(c=>(c.tel||[]).forEach(t=>{const k=n10(t);if(k.length>=8)(g[k]=g[k]||[]).push(c)}));
+ for(const k in g){const m=g[k].filter((c,i,a)=>a.indexOf(c)===i);if(m.length<2)continue;
+  const pick=m.find(c=>c.wown===k)||m.slice().sort((a,b)=>cmp(ucK(a),ucK(b)))[0];o[k]={own:pick.id,all:m}}
+ return o}
+const own=()=>OW||(OW=owners());
+function waOf(c){const o=own();for(const t of c.tel||[]){const k=n10(t);if(o[k]&&o[k].own!==c.id)continue;const d=String(t).replace(/\D/g,'').replace(/^0+/,'');if(d.length===10)return'https://wa.me/549'+d}return''}
+function shared(c){const o=own(),r=[];for(const t of c.tel||[]){const g=o[n10(t)];if(g&&g.own!==c.id)r.push(g.all.find(x=>x.id===g.own))}return r}
+function sharedNote(c){const o=own();let h='';
+ for(const t of c.tel||[]){const g=o[n10(t)];if(!g)continue;
+  const otros=g.all.filter(x=>x.id!==c.id).map(x=>esc(x.n.split(' ').slice(0,2).join(' '))+(g.own===x.id&&x.wsp?' (ya le escribiste '+fd(x.wsp)+')':'')),ow=g.all.find(x=>x.id===g.own);
+  h+=`<br><small style="text-align:left">📵 ${g.own===c.id?'Número compartido con':'Comparte número con'} ${otros.join(', ')}. Los mensajes van a ${g.own===c.id?'este cliente':esc(ow.n.split(' ')[0])}.</small>`}
+ return h}
+function takeNum(id){const c=C.find(x=>x.id===id),o=own();
+ for(const t of c.tel||[]){const k=n10(t),g=o[k];if(g&&g.own!==c.id){g.all.forEach(x=>{if(x.wown===k)x.wown=''});c.wown=k;break}}
+ save();render();msg('Ahora los mensajes de ese número van a este cliente')}
+/* ===== Mapa dentro de la app, casas tocables y estado de cada cliente ===== */
+const STC={verde:'#2e9e5b',gris:'#8b92a0',amarillo:'#f2b705',celeste:'#2db7ea',rojo:'#d93a3a',morado:'#8e44ad'};
+const pesos=n=>'$'+(+n||0).toLocaleString('es-AR');
+function stat(c){
+ if(c.mor)return{k:'rojo',t:'Moroso'+(+c.mm?' '+pesos(c.mm):'')};if(c.t==='dud')return{k:'morado',t:'Dudoso'};if(c.t==='no')return{k:'gris',t:'No cliente'};
+ const u=c.comp==='si'?cu(c):null;
+ if(u){if(!u.left)return{k:'verde',t:'Terminó de pagar'};return u.left===1?{k:'celeste',t:'Última cuota'}:{k:'amarillo',t:'Pagando · cuota '+(u.paid+1)+'/'+u.total}}
+ if(c.t==='c')return{k:'amarillo',t:'Pagando'};
+ if(c.t==='cn')return{k:'verde',t:'Cancelado'};return{k:'sin',t:'Sin marcar'}}
+const stBadge=c=>{const s=stat(c);if(s.k==='sin')return'';return`<i style="background:${STC[s.k]};color:${s.k==='amarillo'||s.k==='celeste'?'#14213d':'#fff'}">${s.t}</i>`};
+function setT(id,v){const c=C.find(x=>x.id===id);if(c.t===v&&!c.mor){c.t=''}else{c.t=v;if(v==='c')c.comp='si'}c.mor='';save();chips();redraw(id)}
+function setMor(id){const c=C.find(x=>x.id===id);c.mor=c.mor?'':'1';save();chips();redraw(id);if(c.mor){const e=document.querySelector('#c'+id+' .mm,#s'+id+' .mm');if(e)e.focus()}}
+const cardS=c=>card(c).replace('id="c'+c.id+'"','id="s'+c.id+'"');
+function redraw(id){const c=C.find(x=>x.id===id);if(!c)return;for(const p of['c','s']){const el=$(p+id);if(el){const op=el.open;el.outerHTML=p==='c'?card(c):cardS(c);$(p+id).open=op}}}
+let MR=false,PEND=[],HOUSE=null;
+function mapPost(m){const f=$('mf');if(MR&&f&&f.contentWindow)f.contentWindow.postMessage(m,'*');else PEND.push(m)}
+function mapRefresh(){const f=$('mf');if(f&&f.getAttribute('src')&&MR)f.contentWindow.postMessage({t:'refresh'},'*')}
+function tab(t){document.body.classList.toggle('mapa',t==='mapa');$('t1').classList.toggle('on',t!=='mapa');$('t2').classList.toggle('on',t==='mapa');
+ if(t==='mapa'&&!$('mf').getAttribute('src'))$('mf').src='mapa.html';
+ if(t!=='mapa'){$('cs').hidden=true}}
+function goMap(id){tab('mapa');mapPost({t:'goto',id})}
+function closeCs(){$('cs').hidden=true;mapPost({t:'clearsel'})}
+function openCs(ids){const l=ids.map(id=>C.find(x=>x.id===id)).filter(Boolean);if(!l.length)return;
+ $('cs').hidden=false;
+ $('cs').innerHTML='<div class="csh"><b>'+(l.length>1?l.length+' clientes en esta casa':'Cliente')+'</b><button onclick="closeCs()">✕</button></div>'+l.map(cardS).join('');
+ if(l.length===1){const e=$('s'+l[0].id);if(e)e.open=true}}
+function openHouse(m){HOUSE=m;$('cs').hidden=false;
+ $('cs').innerHTML='<div class="csh"><b>Casa seleccionada</b><button onclick="closeCs()">✕</button></div><p>'+(m.found?'Detecté el contorno de la casa.':'No encontré el contorno: voy a marcar un cuadrado en ese punto.')+(m.zona?' Zona: '+esc(m.zona)+'.':'')+'</p><div class="row"><button class="ac" onclick="newAtHouse()">➕ Crear cliente en esta casa</button></div>'}
+function newAtHouse(){const m=HOUSE;if(!m)return;$('cs').hidden=true;const z=canonZ(m.zona,m.dep);
+ P=[{n:'',cod:'',dni:'',dir:'',tel:[],zona:z?(z.n==='Ciudad'?z.dep:z.n):(m.zona||''),barrio:'',mz:'',uc:'',dup:false,manual:1,lat:m.lat,lng:m.lng,poly:m.poly,rev:false}];showRev()}
+window.addEventListener('message',e=>{const m=e.data||{};if(!m.t)return;
+ const f=$('mf');if(f&&e.source&&e.source!==f.contentWindow)return;
+ if(m.t==='ready'){MR=true;PEND.splice(0).forEach(mapPost);mapRefresh()}
+ else if(m.t==='client')openCs(m.ids||[]);
+ else if(m.t==='house'){if(m.assign)assignHouse(m);else openHouse(m)}
+ else if(m.t==='datos')loadZD()});
+function assignHouse(m){const c=C.find(x=>x.id===m.assign);if(!c)return;c.lat=m.lat;c.lng=m.lng;c.poly=m.poly;c.gq='casa';
+ if(!zoneOf(c).n){const z=canonZ(m.zona,m.dep);if(z){c.zona=z.n;c.dep=z.dep;if(c.zona0==null)c.zona0=''}}
+ save();render();msg('Listo: '+(c.n||'el cliente')+' quedó ubicado en esa casa');openCs([c.id])}
+function wa(t){for(const x of t){const d=x.replace(/^0+/,'');if(d.length===10)return'https://wa.me/549'+d}return''}
+function card(c){
+ const b=(k,t,v,neg)=>{const on=v==='hoy'?c[k]:c[k]===v;return`<button class="tg${on?' on':''}${neg?' neg':''}" onclick="set('${c.id}','${k}','${v}')">${t}</button>`};
+ const w=waOf(c),sh=shared(c),est=(v,t)=>`<button class="tg${c.t===v&&!c.mor?' on':''}" onclick="setT('${c.id}','${v}')">${t}</button>`,z=zoneOf(c);
+ const RM={si:'¿Qué le interesa? (ej: heladera, colchón)',luego:'¿Cuándo o por qué? (ej: en marzo, cuando cobre)',no:'Motivo (ej: tiene deudas, no le gustó)'};
+ return`<details class="card" id="c${c.id}"><summary><b>${esc(c.n)||'Sin nombre'}</b><span class="sub">${esc(c.dir)}${z.n?' · '+esc(zt(z)):c.zona&&!c.nv?' · '+esc(c.zona):''}</span><span class="bd">${stBadge(c)}${c.ag?'<i class="'+(c.ag<hoy()?'no':'ok')+'">📅 '+agl(c)+'</i>':''}${pos&&c.lat!=null?'<i>'+kmt(c)+'</i>':''}${c.vis?'<i>Visitado '+fd(c.vis)+'</i>':''}${c.lla?'<i>Llamado '+fd(c.lla)+'</i>':''}${c.wsp?'<i>Escribí '+fd(c.wsp)+'</i>':''}${c.wres==='si'?'<i class="ok">Respondió</i>':c.wres==='no'?'<i>No respondió</i>':''}${c.rec==='si'?'<i class="ok">Quiere volver'+(c.recm?': '+esc(c.recm):'')+'</i>':c.rec==='luego'?'<i>Más adelante'+(c.recm?': '+esc(c.recm):'')+'</i>':c.rec==='no'?'<i class="no">No quiere</i>':''}${c.comp==='si'?'<i class="ok">Recompró'+(cu(c)?(cu(c).left?' · quedan '+cu(c).left:' · terminó de pagar'):'')+'</i>':''}</span></summary>
+<p style="margin:8px 0 0;font-size:14px;color:#556">Cód. ${esc(c.cod)}${c.dni?` · DNI <b onclick="this.textContent=this.dataset.d" data-d="${esc(c.dni)}">••••${esc(c.dni.slice(-3))}</b>`:''}${c.uc?' · Última compra '+fdf(c.uc):''}<br>${c.tel.map(esc).join(' · ')||'Sin teléfono'}${sharedNote(c)}${!w&&sh.length?` <button class="tg" onclick="takeNum('${c.id}')">Usar el número para este</button>`:''}</p>
+<div class="acts">${c.tel[0]?`<a class="ac" href="tel:${c.tel[0]}" onclick="set('${c.id}','lla','hoy',1)">📞 Llamar</a>`:''}${w?`<button class="ac" onclick="wgo('${c.id}')">💬 WhatsApp</button>`:''}<button class="ac" onclick="goMap('${c.id}')">🗺️ ${c.lat!=null?'Ver en mapa':'Ubicar en mapa'}</button></div>
+<div class="row"><span>Estado</span>${est('cn','Cancelado')}${est('c','Pagando')}${est('dud','Dudoso')}${est('no','No cliente')}<button class="tg${c.mor?' on neg':''}" onclick="setMor('${c.id}')">Moroso</button></div>
+${c.mor?`<div class="row"><span>Mora</span><input class="ci mm" type="number" inputmode="numeric" min="0" placeholder="Monto que debe ($)" value="${esc(c.mm)}" onchange="set('${c.id}','mm',this.value)"></div>`:''}
+<div class="row"><span>Agendar</span><button class="tg" onclick="agset('${c.id}',0)">Hoy</button><button class="tg" onclick="agset('${c.id}',1)">Mañana</button><button class="tg" onclick="agset('${c.id}','sab')">Sábado</button>${c.ag?`<button class="tg" onclick="agset('${c.id}','')">Quitar</button>`:''}</div>
+<div class="row"><span></span><input class="ci" type="date" value="${esc(c.ag)}" onchange="agset('${c.id}',this.value)"><select class="ci" style="flex:.7" onchange="set('${c.id}','agt',this.value,1)"><option value="visita"${c.agt!=='llamada'?' selected':''}>Visita</option><option value="llamada"${c.agt==='llamada'?' selected':''}>Llamada</option></select></div>
+<div class="row"><span>Visité</span>${b('vis','Sí, hoy','hoy')}${b('vis','No','')}</div>
+<div class="row"><span>Respondió</span>${b('wres','Sí','si')}${b('wres','No','no',1)}</div>
+<div class="row"><span>Volver a comprar</span>${b('rec','Sí','si')}${b('rec','Más adelante','luego')}${b('rec','No','no',1)}</div>
+${c.rec?`<div class="row"><span></span><input class="ci rm" placeholder="${RM[c.rec]}" value="${esc(c.recm)}" onchange="set('${c.id}','recm',this.value)"></div>`:''}
+${recompra(c)}<textarea rows="2" placeholder="Notas (ej: es fiel a otro vendedor, llamar en enero)" onchange="set('${c.id}','nota',this.value,1)">${esc(c.nota)}</textarea>
+<div class="mini"><button onclick="edit('${c.id}')">Editar datos</button><button onclick="del('${c.id}')">Borrar cliente</button></div></details>`}
+/* Recompra: las cuotas que quedan se calculan solas con el calendario (no con pagos reales) */
+const PD=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)};
+function addM(s,n){const[a,b,c]=s.split('-').map(Number),t=new Date(a,b-1+n,1),l=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return new Date(t.getFullYear(),t.getMonth(),Math.min(c,l))}
+const ds=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+function cu(c){const t=+c.ct;if(!(t>0)||!c.cv)return null;const h=PD(hoy());let paid=0;for(let i=0;i<t;i++)if(addM(c.cv,i)<=h)paid++;return{paid,left:t-paid,total:t,next:paid<t?addM(c.cv,paid):null}}
+function recompra(c){
+ let h=`<div class="row"><span>Volvió a comprar</span><button class="tg${c.comp==='si'?' on':''}" onclick="set('${c.id}','comp','si')">Sí</button><button class="tg${c.comp==='no'?' on neg':''}" onclick="set('${c.id}','comp','no')">No</button></div>`;
+ if(c.comp==='si'){const u=cu(c);
+  h+=`<input placeholder="Qué compró (ej: heladera)" value="${esc(c.cp)}" onchange="set('${c.id}','cp',this.value)"><div class="row"><input type="number" min="1" placeholder="Cuotas" value="${esc(c.ct)}" style="width:110px" onchange="set('${c.id}','ct',this.value)"><input type="date" value="${esc(c.cv)}" style="flex:1" onchange="set('${c.id}','cv',this.value)"></div><small style="text-align:left">Cantidad de cuotas y fecha de la primera (la elige el cliente)</small>`
+  +(u?`<p><b>${u.left?'Quedan '+u.left+' de '+u.total+' cuotas · próxima vence '+ds(u.next):'Terminó de pagar ✓'}</b><br><small style="text-align:left">Se calcula con el calendario, no con pagos reales.</small></p>`:'')}
+ return h}
+/* Mensajes listos para clientes. Ajustalos a tu estilo y a lo que Bianco ofrece. */
+/* Mensaje principal: se puede editar desde la app y queda guardado para todos los clientes */
+const MAINKEY='clientes-msg-principal',MAIN0='Hola {nombre}, Fede de Bianco.\nTenemos nuevas propuestas: freidoras de aire, licuadoras, ventiladores y combos de dormitorio, con primera cuota en enero y sin abono inicial.\nHoy vamos a estar visitando la zona y quería pasar a mostrarte algunas opciones. ¿Qué te parece?';
+const getMain=()=>{try{return localStorage.getItem(MAINKEY)||MAIN0}catch(e){return MAIN0}};
+function editMain(){$('wm').hidden=false;
+ $('wm').innerHTML=`<h2>Mensaje principal</h2><small>Es el que se envía con el botón 💬 y en la cola, para todos los clientes. Escribí <b>{nombre}</b> donde va el nombre del cliente y <b>{saludo}</b> para "buenos días / buenas tardes / buenas noches".</small><textarea id="mt" rows="11">${esc(getMain())}</textarea><div class="bar2"><button onclick="saveMain()">Guardar para todos</button><button class="g" onclick="restoreMain()">Volver al original</button><button class="g" onclick="$('wm').hidden=true">Cancelar</button></div>`}
+function saveMain(){const t=$('mt').value.trim();if(!t)return msg('El mensaje no puede quedar vacío');try{localStorage.setItem(MAINKEY,t)}catch(e){return msg('No se pudo guardar el mensaje')}$('wm').hidden=true;msg('Mensaje principal guardado para todos los clientes')}
+function restoreMain(){try{localStorage.removeItem(MAINKEY)}catch(e){}$('mt').value=MAIN0;msg('Texto original restaurado. Tocá Guardar para usarlo.')}
+const MSG=[
+['Mensaje principal (el que se envía con 💬)',''],
+['Anterior (¿te encontrás en tu domicilio?)','Hola, {s}{n}! Soy Fede, de Bianco. Como ya compraste con nosotros, quería avisarte que ingresaron nuevas promociones y productos. Andamos por tu zona y nos encantaría pasar a mostrártelos. ¿Te encontrás en tu domicilio? 😊'],
+['Visita con elección de horario','Hola, {s}{n}! Soy Fede, de Bianco. Como ya compraste con nosotros, quería avisarte que ingresaron nuevas promociones y productos. Andamos por tu zona y nos encantaría pasar a mostrártelos. ¿Te queda mejor por la mañana o por la tarde? Sin compromiso 😊'],
+['Cómo te fue con tu compra','Hola, {s}{n}! Soy Fede, de Bianco. Me acordé de vos porque ya terminaste de pagar tu compra con nosotros. ¿Cómo te fue con todo? Si te interesa, tengo novedades para contarte, sin compromiso.'],
+['Retomar un "más adelante"','Hola, {s}{n}! Soy Fede, de Bianco. La otra vez quedamos en hablar más adelante, así que te escribo para ver si ahora te queda mejor. Si no es el momento, no hay problema, avisame y lo vemos cuando quieras.'],
+['Pedir recomendados','Hola, {s}{n}! Soy Fede, de Bianco. Gracias por haber confiado en nosotros. Si algún familiar o vecino está buscando algo para el hogar, ¿me pasás su contacto? Lo atiendo con gusto.'],
+['Segundo mensaje (no respondió)','Hola{n}, te escribí hace unos días. No quiero molestarte: si más adelante te interesa, acá estoy. ¡Que tengas muy lindo día!'],
+['Escribir libre','Hola, {s}{n}! Soy Fede, de Bianco. ']];
+let WC=null;
+const sal=()=>{const h=new Date().getHours();return h<12?'buenos días':h<20?'buenas tardes':'buenas noches'};
+function wtext(i){const c=WC,f=(c.n||'').split(' ')[0],nm=f?f.charAt(0).toUpperCase()+f.slice(1).toLowerCase():'';
+ const t=(i===0?getMain():MSG[i][1]).replace(/\{saludo\}|\{s\}/g,sal()).replace(/\{nombre\}/g,nm).replace(/\{n\}/g,nm?' '+nm:'');
+ return t.replace(/Hola\s*,/g,'Hola,').replace(/[ \t]{2,}/g,' ').replace(/ ([,.!?])/g,'$1')}
+/* Un toque: abre el chat del cliente con el mensaje ya escrito para solo apretar enviar */
+function wgo(id){const c=C.find(x=>x.id===id),u=waOf(c);if(!u){const sh=shared(c);return msg(sh.length?'Este número es compartido: los mensajes van a '+sh[0].n.split(' ')[0]+'. Si querés cambiarlo, tocá "usar para este".':'Este cliente no tiene un celular válido.')}
+ if(c.rec==='no'&&!confirm('Marcaste que este cliente no quiere volver a comprar. ¿Escribirle igual?'))return;
+ WC=c;const t=wtext(0);c.wsp=hoy();save();render();window.open(u+'?text='+encodeURIComponent(t),'_blank')}
+function wmsg(id){
+ WC=C.find(x=>x.id===id);
+ $('wm').hidden=false;
+ $('wm').innerHTML=`<h2>Mensaje para ${esc(WC.n)||'el cliente'}</h2>${WC.rec==='no'?'<div class="card dup"><b>Ojo:</b> marcaste que este cliente no quiere volver a comprar. Si pidió que no lo contacten, respetalo.</div>':''}
+<select id="ws" onchange="$('wt').value=wtext(+this.value)">${MSG.map((m,i)=>`<option value="${i}">${esc(m[0])}</option>`).join('')}</select>
+<textarea id="wt" rows="8"></textarea><small>Podés editar el texto antes de enviar.</small><div class="row"><button class="ac" onclick="editMain()">✏️ Editar el mensaje principal (para todos)</button></div>
+<div class="bar2"><button onclick="wsend()">Abrir WhatsApp</button><button class="g" onclick="wcopy()">Copiar</button><button class="g" onclick="$('wm').hidden=true">Cerrar</button></div>`;
+ $('wt').value=wtext(0)}
+function wsend(){const u=waOf(WC);if(!u)return msg('Este cliente no tiene un celular válido.');WC.wsp=hoy();save();render();window.open(u+'?text='+encodeURIComponent($('wt').value))}
+function wcopy(){const t=$('wt').value;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>msg('Mensaje copiado')).catch(()=>{$('wt').select();msg('Seleccioné el texto: copialo manualmente')})}
+function set(id,k,v,quiet){
+ const c=C.find(x=>x.id===id);
+ c[k]=v==='hoy'?hoy():['ate','rec','wres','comp'].includes(k)&&c[k]===v?'':v;
+ if((k==='vis'||k==='lla')&&c[k]===hoy()&&c.ag&&c.ag<=hoy())c.ag='';
+ save();chips();if(quiet)return;
+ redraw(id);
+ if(k==='rec'&&c.rec){const e=document.querySelector('#c'+id+' .rm,#s'+id+' .rm');if(e&&!c.recm)e.focus()}}
+function edit(id){const c=C.find(x=>x.id===id);P=[{...c,zona:c.nv&&c.zona==='Ciudad'?c.dep:c.zona,dni:c.dni||'',barrio:B(c),mz:M(c),dup:false,editId:id}];showRev()}
+function del(id){if(confirm('¿Borrar este cliente?')){C=C.filter(x=>x.id!==id);save();render()}}
+function delAll(){if(confirm('¿Borrar TODA la lista? Esto no se puede deshacer.')){C=[];save();render()}}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(C)],{type:'application/json'}));a.download='clientes-cancelados-'+hoy()+'.json';a.click()}
+$('imp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('Esto reemplaza tu lista actual. ¿Seguir?')){C=d;save();render()}}catch(x){msg('El archivo no es una copia válida')}};r.readAsText(f)};
+$('f').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)run(fs)};
+$('q').oninput=e=>{Q=e.target.value;render()};
+$('ord').onchange=e=>{O=e.target.value;render()};
+$('zsel').onchange=e=>{Z=e.target.value;K='';render()};
+$('csel').onchange=e=>{K=e.target.value;render()};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
