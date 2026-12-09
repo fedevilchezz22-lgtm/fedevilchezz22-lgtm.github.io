@@ -30,6 +30,7 @@ input,select{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8
 .dl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:18px;letter-spacing:.12em;color:#111;text-shadow:0 0 4px #fff,0 0 4px #fff;white-space:nowrap;opacity:.8}
 .tb button{font-size:13px}
 #bH{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 114px);z-index:1000;width:44px;padding:0;font-size:20px;background:#fff;box-shadow:0 2px 6px #0004}
+#bCam{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 218px);z-index:1000;width:44px;padding:0;font-size:20px;background:#fff;box-shadow:0 2px 6px #0004}
 #bLug{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 166px);z-index:1000;width:44px;padding:0;font-size:20px;background:#fff;box-shadow:0 2px 6px #0004}
 #bL.trk{background:#e3efff}#bL.fol{background:#1a73e8}
 #ab{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:1003;background:#14213d;color:#fff;padding:10px 12px;border-radius:12px;box-shadow:0 2px 10px #0006}
@@ -47,7 +48,7 @@ input,select{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8
 </style></head><body>
 <div id="map"></div><div id="leg"></div>
 <div id="bar"><button id="bC" style="display:none"></button><button id="bZ">+ Zona</button><button id="bK">+ Camino</button><button id="bP">Panel</button></div>
-<button id="bL">📍</button><button id="bH">🏠</button><button id="bLug">🧭</button><div id="hs" hidden></div><div id="ab" hidden></div><div id="lb" hidden></div><div id="dl" hidden></div><div id="sheet" hidden></div>
+<button id="bL">📍</button><button id="bH">🏠</button><button id="bLug">🧭</button><button id="bCam" aria-label="Caminos del satélite">🛤️</button><div id="hs" hidden></div><div id="ab" hidden></div><div id="lb" hidden></div><div id="dl" hidden></div><div id="sheet" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pmtiles@3.2.1/dist/pmtiles.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js"></script>
@@ -338,7 +339,7 @@ if(!BO.length&&navigator.onLine)loadB();drawB();
    GitHub arma cada mes un recorte de San Martín, Junín y Rivadavia (datos/):
    base.pmtiles (calles y nombres), casas.pmtiles (contornos de casas) y zonas.json (distritos y calles).
    La app lo baja una vez y lo guarda en el celular; después funciona sin señal. */
-const DK='mapa-datos-id',DF=['base.pmtiles','casas.pmtiles','zonas.json'];let LOC={},ZD=null,DLB=0;
+const DK='mapa-datos-id',DF=['base.pmtiles','casas.pmtiles','zonas.json','caminos.json'];let LOC={},ZD=null,DLB=0;
 const durl=f=>new URL('datos/'+f,location.href).href;
 const mb=n=>(n/1048576).toFixed(n>1e8?0:1)+' MB';
 class BlobSrc{constructor(b,k){this.b=b;this.k=k}getKey(){return this.k}async getBytes(o,l){return{data:await this.b.slice(o,o+l).arrayBuffer()}}}
@@ -361,9 +362,10 @@ async function datosUsar(d){
  }catch(e){console.warn('base',e)}
  try{if(d['casas.pmtiles']&&window.pmtiles)LOC.casas=new pmtiles.PMTiles(new BlobSrc(d['casas.pmtiles'],'casas-'+d.id))}catch(e){}
  try{if(d['zonas.json'])ZD=JSON.parse(await d['zonas.json'].text())}catch(e){ZD=null}
+ try{CAM=d['caminos.json']?JSON.parse(await d['caminos.json'].text()):null;if(CAM&&!(CAM.l&&CAM.l.length))CAM=null;if(CAM)camIdx();camUpd()}catch(e){CAM=null}
  if(LOC.casas){HRUN++;HB=0;if(HL){if(map.hasLayer(HL))map.removeLayer(HL);HL=null;HSRC=null}}}
 function datosTxt(){const i=LOC.info;if(!i)return 'Todavía no está guardado en este celular.';const t=Object.values(i.archivos||{}).reduce((a,b)=>a+b,0);
- return 'Guardado ✓ · actualizado el '+String(i.fecha||'').split('-').reverse().join('/')+' · '+mb(t)+(LOC.casas?'':' · sin casas')+(ZD?'':' · sin lugares')}
+ return 'Guardado ✓ · actualizado el '+String(i.fecha||'').split('-').reverse().join('/')+' · '+mb(t)+(LOC.casas?'':' · sin casas')+(ZD?'':' · sin lugares')+(CAM?' · '+CAM.l.length+' caminos del satélite':' · sin caminos del satélite')}
 async function datosInit(){
  let d=null;try{d=await datosLocal()}catch(e){}
  await datosUsar(d);if(!VEC&&!map.hasLayer(osm)&&!map.hasLayer(sat))osm.addTo(map);
@@ -474,6 +476,22 @@ async function lugaresBajar(auto){
  }catch(e){dmsg('<b>No pude bajar los distritos y calles</b> ('+esc(String(e&&e.message||e)).slice(0,80)+'). Probá de nuevo en un rato.<div class="pb"><button onclick="dmsg(null);lugaresBajar()">Reintentar</button><button class="x" onclick="dmsg(null)">Cerrar</button></div>')}
  LGB=0}
 async function lugInit(){if(ZD)return;ZD=await lugaresLocal();if(ZD)return;const cn=navigator.connection||{};if(!(cn.type==='cellular'||cn.saveData))lugaresBajar(1)}
+
+/* ===================== CAMINOS DEL SATÉLITE =====================
+   Huellas, entradas a fincas y caminos internos que Microsoft detectó en las fotos satelitales
+   y que no figuran en el mapa normal. Se muestran punteados y se prenden con 🛤️. */
+let CAM=null,CAMG=null,CAMON=false;const CAML=L.layerGroup().addTo(map),CR=L.canvas({padding:.3});
+try{CAMON=localStorage.getItem('caminos-on')==='1'}catch(e){}
+function camIdx(){CAMG={};CAM.l.forEach((l,i)=>{const s=new Set();l.forEach(p=>s.add(Math.floor(p[0]*50)+','+Math.floor(p[1]*50)));s.forEach(k=>(CAMG[k]=CAMG[k]||[]).push(i))})}
+function camUpd(){$('bCam').style.background=CAMON&&CAM?'#f8c8dc':'#fff';camDraw()}
+function camDraw(){CAML.clearLayers();if(!CAMON||!CAM||map.getZoom()<14)return;const b=map.getBounds().pad(.2),seen=new Set(),ens=map.hasLayer(sat);
+ for(let a=Math.floor(b.getSouth()*50);a<=Math.floor(b.getNorth()*50);a++)for(let o=Math.floor(b.getWest()*50);o<=Math.floor(b.getEast()*50);o++)(CAMG[a+','+o]||[]).forEach(i=>{if(seen.has(i))return;seen.add(i);
+  L.polyline(CAM.l[i],{renderer:CR,color:ens?'#ffe14d':'#c2185b',weight:ens?3:3.5,opacity:.9,dashArray:'7 6',interactive:false}).addTo(CAML)})}
+map.on('moveend baselayerchange',camDraw);
+$('bCam').onclick=()=>{
+ if(!CAM)return hmsg(LOC.info?'Tu mapa guardado todavía no trae los caminos del satélite. En GitHub: Actions → Mapa sin internet → Run workflow (marcá "Volver a bajar"). Después abrí la app con wifi.':'Primero se tiene que guardar el mapa sin internet en este celular (abrí la app con wifi).');
+ CAMON=!CAMON;try{localStorage.setItem('caminos-on',CAMON?'1':'0')}catch(e){}camUpd();
+ hmsg(CAMON?(map.getZoom()<14?'Caminos del satélite activados. Acercá el mapa para verlos.':'Las líneas punteadas son huellas y entradas que no figuran en el mapa (detectadas por satélite).'):'Caminos del satélite ocultos')};
 
 /* ===================== LUGARES: distritos y calles para marcar ===================== */
 let LDEP='San Martín',LQ='',LALL=0;const LH=L.layerGroup().addTo(map);
