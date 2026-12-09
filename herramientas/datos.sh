@@ -8,7 +8,7 @@ OBBOX="-33.74,-69.02,-32.70,-67.94"       # sur,oeste,norte,este (formato Overpa
 MES=$(date -u +%Y-%m)
 OUT="${GITHUB_OUTPUT:-/dev/null}"
 
-if [ -f datos/info.json ] && [ "${FORZAR:-false}" != "true" ] && grep -q "\"mes\": \"$MES\"" datos/info.json; then
+if [ -f datos/info.json ] && [ -f datos/caminos.json ] && [ "${FORZAR:-false}" != "true" ] && grep -q "\"mes\": \"$MES\"" datos/info.json; then
   echo "Los datos de este mes ya están listos."
   echo "nuevo=false" >> "$OUT"
   exit 0
@@ -46,6 +46,17 @@ for R in "$REL" 2026-11-18.0 2026-10-22.0 2026-09-23.0; do
   rm -f datos/casas.pmtiles
 done
 
+# 3b) Caminos y huellas detectados en imágenes satelitales (Microsoft, Bing Maps) que no están en el mapa
+pip install --quiet pmtiles mapbox-vector-tile shapely 2>/dev/null || pip install --quiet --break-system-packages pmtiles mapbox-vector-tile shapely
+if [ -s datos/base.pmtiles ]; then
+  if curl -fsSL --retry 3 -o tmp/sa.zip https://usaminedroads.z19.web.core.windows.net/drops/2025.04.28/South_America.zip; then
+    unzip -p tmp/sa.zip | python3 herramientas/caminos.py datos/base.pmtiles datos/caminos.json || rm -f datos/caminos.json
+  else
+    echo "No pude bajar los caminos del satélite"
+  fi
+  rm -f tmp/sa.zip
+fi
+
 # 4) Distritos y calles con nombre (OpenStreetMap, vía Overpass)
 pedir() {  # $1 consulta, $2 archivo
   for U in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter; do
@@ -74,7 +85,7 @@ fi
 python3 - "$MES" "${KEY:-}" "${CASAS:-}" <<'PY'
 import json, os, sys, datetime
 mes, base, casas = sys.argv[1:4]
-arch = {f: os.path.getsize('datos/' + f) for f in ('base.pmtiles', 'casas.pmtiles', 'zonas.json') if os.path.exists('datos/' + f)}
+arch = {f: os.path.getsize('datos/' + f) for f in ('base.pmtiles', 'casas.pmtiles', 'zonas.json', 'caminos.json') if os.path.exists('datos/' + f)}
 info = {"id": datetime.datetime.utcnow().strftime('%Y%m%d%H%M'), "mes": mes,
         "fecha": datetime.datetime.utcnow().strftime('%Y-%m-%d'), "base": base, "casas": casas, "archivos": arch}
 json.dump(info, open('datos/info.json', 'w'), indent=1)
@@ -82,4 +93,3 @@ print(json.dumps(info, indent=1))
 PY
 rm -rf tmp
 echo "nuevo=true" >> "$OUT"
-
