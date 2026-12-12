@@ -30,6 +30,10 @@ input,select{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8
 .dl{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:18px;letter-spacing:.12em;color:#111;text-shadow:0 0 4px #fff,0 0 4px #fff;white-space:nowrap;opacity:.8}
 .tb button{font-size:13px}
 #bH{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 114px);z-index:1000;width:44px;padding:0;font-size:20px;background:#fff;box-shadow:0 2px 6px #0004}
+#bOj{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 270px);z-index:1000;width:44px;padding:0;font-size:20px;background:#fff;box-shadow:0 2px 6px #0004;overflow:visible}
+#bOj b{position:absolute;top:-6px;right:-6px;background:#d93a3a;color:#fff;font-size:11px;min-width:18px;height:18px;line-height:18px;border-radius:9px;padding:0 4px}
+.oj{font-size:26px;line-height:36px;text-align:center;filter:drop-shadow(0 1px 2px #000b)}
+.ojr{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e3e7ee}.ojr span{flex:1}.ojr small{color:#667}.ojr button{min-height:36px;padding:0 12px}
 #bCam{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 218px);z-index:1000;width:44px;padding:0;font-size:20px;background:#fff;box-shadow:0 2px 6px #0004}
 #bLug{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 166px);z-index:1000;width:44px;padding:0;font-size:20px;background:#fff;box-shadow:0 2px 6px #0004}
 #bL.trk{background:#e3efff}#bL.fol{background:#1a73e8}
@@ -48,7 +52,7 @@ input,select{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8
 </style></head><body>
 <div id="map"></div><div id="leg"></div>
 <div id="bar"><button id="bC" style="display:none"></button><button id="bZ">+ Zona</button><button id="bK">+ Camino</button><button id="bP">Panel</button></div>
-<button id="bL">📍</button><button id="bH">🏠</button><button id="bLug">🧭</button><button id="bCam" aria-label="Caminos del satélite">🛤️</button><div id="hs" hidden></div><div id="ab" hidden></div><div id="lb" hidden></div><div id="dl" hidden></div><div id="sheet" hidden></div>
+<button id="bL">📍</button><button id="bH">🏠</button><button id="bLug">🧭</button><button id="bCam" aria-label="Caminos del satélite">🛤️</button><button id="bOj" aria-label="Ojitos">👀</button><div id="hs" hidden></div><div id="ab" hidden></div><div id="lb" hidden></div><div id="dl" hidden></div><div id="sheet" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pmtiles@3.2.1/dist/pmtiles.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/protomaps-leaflet@5.1.0/dist/protomaps-leaflet.js"></script>
@@ -111,26 +115,29 @@ const LD=L.layerGroup().addTo(map);
 function drawD(){LD.clearLayers();if(map.getZoom()>12)return;for(const k in DEP)L.marker(L.polygon(DEP[k].p).getBounds().getCenter(),{icon:L.divIcon({className:'',html:'<div class="dl">'+k.toUpperCase()+'</div>',iconSize:[0,0]}),interactive:false}).addTo(LD)}
 map.on('zoomend',drawD);
 
-function render(){
- LC.clearLayers();LZ.clearLayers();const cnt={};
+/* Dibujo optimizado: zonas y caminos se dibujan aparte; las casas marcadas usan un solo lienzo (canvas)
+   y de lejos se ven como puntitos. Los íconos con número solo se dibujan de cerca y en lo que está en pantalla. */
+const CVR=L.canvas({padding:.4,tolerance:8});let RT=0;
+function renderZ(){LZ.clearLayers();
  S.z.forEach(z=>{const a=age(z),ag=a===null?999:a,op=Math.max(.05,.5-ag*.0075);
   L.polygon(z.pts,{color:PC[z.pot]||'#1d3557',weight:3,fillColor:PC[z.pot]||'#1d3557',fillOpacity:op,opacity:Math.max(.35,op+.2),dashArray:ag>45?'6 6':null,interactive:!mode})
    .bindPopup(()=>popZ(z)).bindTooltip((ST[z.pot]||'')+z.n,{permanent:true,direction:'center',className:'zl'}).addTo(LZ)});
- S.r.forEach(r=>L.polyline(r.pts,{color:'#d6249f',weight:5,opacity:.9,dashArray:'10 7',interactive:!mode}).bindTooltip(r.n,{sticky:true}).bindPopup(()=>popR(r)).addTo(LZ));
- CLI.forEach(c=>{if(c.lat==null||!marked(c))return;const r=calc(c);cnt[r.k]=(cnt[r.k]||0)+1;if(hid.has(r.k))return;
-  if(c.poly&&c.poly.length>2)L.polygon(c.poly,{color:'#fff',weight:1.5,fillColor:COL[r.k],fillOpacity:.95,interactive:!mode}).on('click',e=>{L.DomEvent.stopPropagation(e);tellClient(c)}).addTo(LC);
-  if(c.poly&&c.poly.length>2&&map.getZoom()>=18)return;
-  const lab=r.k==='verde'?'✓':r.k==='gris'?'':r.k==='morado'?'?':r.cuota;
-  L.marker([c.lat,c.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${r.k}" style="background:${COL[r.k]}">${lab}</div>`,iconSize:[32,32],iconAnchor:[16,16]})})
-   .on('click',e=>{L.DomEvent.stopPropagation(e);tellClient(c)}).addTo(LC)});
- const MI={aband:'🏚',gris:'✕',nocasa:'🏭'};
- MK.forEach(m=>{const k=m.k==='nosalio'?'gris':m.k;if(!COL[k])return;cnt[k]=(cnt[k]||0)+1;if(hid.has(k))return;
-  if(m.poly&&m.poly.length>2)L.polygon(m.poly,{color:k==='nocasa'?'#16324a':'#fff',weight:k==='nocasa'?2:1.5,dashArray:k==='nocasa'?'4 3':null,fillColor:COL[k],fillOpacity:.9,interactive:!mode}).on('click',e=>{L.DomEvent.stopPropagation(e);tellMark(m)}).addTo(LC);
-  if(m.poly&&m.poly.length>2&&map.getZoom()>=18)return;
-  L.marker([m.lat,m.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="background:${COL[k]};width:26px;height:26px;font-size:13px">${MI[k]}</div>`,iconSize:[26,26],iconAnchor:[13,13]})})
-   .on('click',e=>{L.DomEvent.stopPropagation(e);tellMark(m)}).addTo(LC)});
+ S.r.forEach(r=>L.polyline(r.pts,{color:'#d6249f',weight:5,opacity:.9,dashArray:'10 7',interactive:!mode}).bindTooltip(r.n,{sticky:true}).bindPopup(()=>popR(r)).addTo(LZ))}
+const MI={aband:'🏚',gris:'✕',nocasa:'🏭'};
+function renderP(){
+ LC.clearLayers();const cnt={},zm=map.getZoom(),B=map.getBounds().pad(.3),it=[];
+ CLI.forEach(c=>{if(c.lat==null||!marked(c))return;const r=calc(c);cnt[r.k]=(cnt[r.k]||0)+1;
+  it.push({k:r.k,o:c,lab:r.k==='verde'?'✓':r.k==='gris'?'':r.k==='morado'?'?':r.cuota,on:()=>tellClient(c),big:1})});
+ MK.forEach(m=>{const k=m.k==='nosalio'?'gris':m.k;if(!COL[k])return;cnt[k]=(cnt[k]||0)+1;it.push({k,o:m,lab:MI[k],on:()=>tellMark(m),mk:1})});
+ it.forEach(x=>{const o=x.o;if(hid.has(x.k)||!B.contains([o.lat,o.lng]))return;const clk=e=>{L.DomEvent.stopPropagation(e);x.on()},poly=o.poly&&o.poly.length>2;
+  if(zm<16){L.circleMarker([o.lat,o.lng],{renderer:CVR,radius:zm<13?3:zm<15?4.5:6.5,color:'#fff',weight:1,fillColor:COL[x.k],fillOpacity:1,interactive:!mode}).on('click',clk).addTo(LC);return}
+  if(poly)L.polygon(o.poly,{renderer:CVR,color:x.k==='nocasa'?'#16324a':'#fff',weight:x.k==='nocasa'?2:1.5,dashArray:x.k==='nocasa'?'4 3':null,fillColor:COL[x.k],fillOpacity:x.mk?.9:.95,interactive:!mode}).on('click',clk).addTo(LC);
+  if(poly&&zm>=18)return;
+  const sz=x.mk?26:32;
+  L.marker([o.lat,o.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${x.big?x.k:''}" style="background:${COL[x.k]};${x.mk?'width:26px;height:26px;font-size:13px':''}">${x.lab}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]}),interactive:!mode}).on('click',clk).addTo(LC)});
  $('leg').innerHTML=Object.keys(COL).map(k=>`<div class="ch ${hid.has(k)?'off':''}" onclick="tg('${k}')"><i style="background:${COL[k]}"></i>${NAME[k]} ${cnt[k]||0}</div>`).join('')}
-function tg(k){hid.has(k)?hid.delete(k):hid.add(k);render()}
+function render(){renderZ();renderP()}
+function tg(k){hid.has(k)?hid.delete(k):hid.add(k);renderP()}
 
 const sh=h=>{$('sheet').innerHTML=h;$('sheet').hidden=false};
 function cerrar(){$('sheet').hidden=true;mode=null;pts=[];LT.clearLayers();render()}
@@ -181,6 +188,7 @@ function zEnd(){if(pts.length<3)return alert('Marcá al menos 3 puntos');formZ()
 map.on('click',e=>{const p={lat:e.latlng.lat,lng:e.latlng.lng};
  if(mode==='cli'){mode=null;formC(p);render()}else if(mode==='zona'){pts.push([p.lat,p.lng]);drawT();zmsg()}
  else if(mode==='cam'){pts.push([p.lat,p.lng]);drawT();cmsg()}
+ else if(mode==='oj'){OJ.push({id:'o'+Date.now().toString(36),lat:p.lat,lng:p.lng,f:Date.now()});saveOJ();ojMsg()}
  else if(mode==='bar'){mode=null;const n=prompt(bk==='l'?'Nombre del lugar (club, cancha, escuela, plaza...)':'Nombre del barrio');if(n&&n.trim()){S.b.push({id:Date.now().toString(36),n:n.trim(),lat:p.lat,lng:p.lng,k:bk});save()}cerrar();drawB()}else pick(p)});
 $('bP').onclick=()=>panel('zonas');
 $('bL').onclick=locBtn;
@@ -221,7 +229,7 @@ function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(ne
 function imp(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.c)||!Array.isArray(d.z))throw 0;if(confirm('Esto reemplaza lo que hay ahora. ¿Seguir?')){S=d;S.b=S.b||[];S.r=S.r||[];save();render();panel('datos')}}catch(e){alert('El archivo no es una copia válida')}};r.readAsText(f)}
 
 loadCli();render();drawD();
-map.fitBounds(AB,{maxZoom:15});map.on('zoomend',render);
+map.fitBounds(AB,{maxZoom:15});map.on('moveend',()=>{clearTimeout(RT);RT=setTimeout(renderP,80)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const LB=L.layerGroup().addTo(map);let BO=[];try{BO=JSON.parse(localStorage.getItem('barrios-sm-v1'))||[]}catch(e){}
 const say=t=>{const e=$('pg');if(e)e.textContent=t};
@@ -323,7 +331,7 @@ async function toggleH(quiet){
   for(const u of(LOC.casas?[LOC.casas]:[]).concat(navigator.onLine?HU:[])){try{
    const src=new protomapsL.PmtilesSource(u,false),h=await src.p.getHeader();let md={};try{md=await src.p.getMetadata()}catch(e){}
    const all=((md&&md.vector_layers)||[]).map(x=>x.id);let names=all.filter(n=>/build/i.test(n));if(!names.length)names=all.length?all:['building','buildings'];
-   lay=protomapsL.leafletLayer({url:u,maxDataZoom:h.maxZoom,maxZoom:20,zIndex:5,attribution:'Casas: Overture Maps (Microsoft, Google y OSM)',paintRules:names.map(n=>({dataLayer:n,symbolizer:new protomapsL.PolygonSymbolizer({fill:'#ff6a00',opacity:.9,stroke:'#7a2d00',width:.8})})),labelRules:[]});
+   lay=protomapsL.leafletLayer({url:u,maxDataZoom:h.maxZoom,maxZoom:20,zIndex:5,updateWhenZooming:false,keepBuffer:1,attribution:'Casas: Overture Maps (Microsoft, Google y OSM)',paintRules:names.map(n=>({dataLayer:n,minzoom:15,symbolizer:new protomapsL.PolygonSymbolizer({fill:'#ff6a00',opacity:.9,stroke:'#7a2d00',width:.8})})),labelRules:[]});
    meta={src,max:h.maxZoom,names};break}catch(e){ERR.push((e&&e.message)||String(e))}}
   if(run!==HRUN)return;HB=0;
   if(!lay)return hmsg(navigator.onLine?'No pude cargar las casas ('+ERR.slice(0,2).join(' · ').slice(0,110)+'). Probá de nuevo; si sigue igual, mandame una captura de este aviso.':'Sin internet y todavía no está guardado el mapa con las casas en este celular.');
@@ -357,7 +365,7 @@ async function datosUsar(d){
   if(d['base.pmtiles']&&window.pmtiles&&window.protomapsL){
    const p=new pmtiles.PMTiles(new BlobSrc(d['base.pmtiles'],'base-'+d.id));await p.getHeader();
    const on=VEC?map.hasLayer(VEC):(map.hasLayer(osm)||!map.hasLayer(sat));if(VEC)map.removeLayer(VEC);
-   VEC=protomapsL.leafletLayer({url:p,flavor:'light',lang:'es',maxDataZoom:14,maxZoom:20,zIndex:1,attribution:'© OpenStreetMap · Protomaps'});
+   VEC=protomapsL.leafletLayer({url:p,flavor:'light',lang:'es',maxDataZoom:14,maxZoom:20,zIndex:1,updateWhenZooming:false,keepBuffer:1,attribution:'© OpenStreetMap · Protomaps'});
    if(on){map.removeLayer(osm);VEC.addTo(map)}capas()}
  }catch(e){console.warn('base',e)}
  try{if(d['casas.pmtiles']&&window.pmtiles)LOC.casas=new pmtiles.PMTiles(new BlobSrc(d['casas.pmtiles'],'casas-'+d.id))}catch(e){}
@@ -522,6 +530,32 @@ function lug(f,i){LH.clearLayers();let b,n;
 let LS=null;function lugOff(){LH.clearLayers();LS=null;$('lb').hidden=true}
 $('bLug').onclick=()=>panel('lug');
 
+/* ===================== OJITOS: lugares que querés visitar =====================
+   Marcás con 👀 todas las zonas que viste y querés ir; cuando vas, lo quitás. */
+const OJK='ojitos-v1',LO=L.layerGroup().addTo(map),OJA=new Set();let OJ=[];try{OJ=JSON.parse(localStorage.getItem(OJK))||[]}catch(e){}
+const ojD=o=>Math.floor((Date.now()-o.f)/864e5),ojKm=o=>pos?dm([pos.lat,pos.lng],[o.lat,o.lng]):null,kmTxt=m=>m==null?'':m<1000?' · a '+Math.round(m/10)*10+' m':' · a '+(m/1000).toFixed(1).replace('.',',')+' km';
+function saveOJ(){try{localStorage.setItem(OJK,JSON.stringify(OJ))}catch(e){hmsg('No se pudo guardar')}drawOJ()}
+function drawOJ(){LO.clearLayers();OJ.forEach(o=>L.marker([o.lat,o.lng],{icon:L.divIcon({className:'',html:'<div class="oj">👀</div>',iconSize:[36,36],iconAnchor:[18,18]}),zIndexOffset:1500}).on('click',e=>{L.DomEvent.stopPropagation(e);if(mode!=='oj')ojPop(o.id)}).addTo(LO));
+ $('bOj').innerHTML='👀'+(OJ.length?'<b>'+OJ.length+'</b>':'')}
+function ojMsg(){sh(`<b>Tocá el mapa donde quieras poner 👀</b><br><small>Podés marcar varios lugares seguidos. Marcados: ${OJ.length}</small><div class="pb"><button onclick="ojUndo()">Deshacer</button><button onclick="cerrar()">Listo</button></div>`)}
+function ojAdd(){mode='oj';render();ojMsg()}
+function ojUndo(){OJ.pop();saveOJ();ojMsg()}
+function ojPanel(){const l=OJ.slice().sort((a,b)=>pos?ojKm(a)-ojKm(b):b.f-a.f);
+ sh(`<b>👀 Ojitos (${OJ.length})</b><br><small>Lugares que querés visitar. Cuando vayas, tocá ✓ para quitarlo.</small>
+<div class="pb"><button onclick="ojAdd()">+ Marcar ojitos</button>${OJ.length>1?'<button class="x" onclick="ojAll()">Quitar todos</button>':''}<button class="x" onclick="cerrar()">Cerrar</button></div>
+${l.map(o=>`<div class="ojr"><span>👀 ${esc(o.n||nearD(o)||dept(o)||'Sin nombre')}<br><small>${ojD(o)?'hace '+ojD(o)+' d':'hoy'}${kmTxt(ojKm(o))}</small></span><button onclick="ojGo('${o.id}')">Ver</button><button onclick="ojDel('${o.id}')">✓</button></div>`).join('')||'<p>No tenés ojitos marcados.</p>'}`)}
+function ojGo(id){const o=OJ.find(x=>x.id===id);if(!o)return;$('sheet').hidden=true;map.setView([o.lat,o.lng],Math.max(map.getZoom(),16));setTimeout(()=>ojPop(id),400)}
+function ojPop(id){const o=OJ.find(x=>x.id===id);if(!o)return;
+ sh(`<b>👀 ${esc(o.n||nearD(o)||dept(o)||'Para ir')}</b><br><small>Marcado ${ojD(o)?'hace '+ojD(o)+' días':'hoy'}${kmTxt(ojKm(o))}</small>
+<input id="ojn" placeholder="Nota (ej: barrio nuevo, casas lindas)" value="${esc(o.n||'')}" onchange="ojNota('${o.id}',this.value)">
+<div class="pb"><button onclick="ojDel('${o.id}')">✓ Ya fui, quitar</button><a href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}" target="_blank">Cómo llegar</a><button class="x" onclick="cerrar()">Cerrar</button></div>`)}
+function ojNota(id,v){const o=OJ.find(x=>x.id===id);if(o){o.n=v.trim();saveOJ()}}
+function ojDel(id){OJ=OJ.filter(x=>x.id!==id);saveOJ();cerrar();hmsg('Ojito quitado ✓'+(OJ.length?' · te quedan '+OJ.length:''))}
+function ojAll(){if(confirm('¿Quitar todos los ojitos?')){OJ=[];saveOJ();cerrar()}}
+/* con la ubicación en vivo: al llegar cerca de un ojito te pregunta si ya fuiste */
+function ojCerca(){if(!pos||mode||!$('sheet').hidden)return;const o=OJ.find(o=>!OJA.has(o.id)&&ojKm(o)<70);if(o){OJA.add(o.id);ojPop(o.id)}}
+$('bOj').onclick=ojPanel;drawOJ();
+
 /* ===================== UBICACIÓN EN VIVO ===================== */
 let WID=null,FOL=false,PT=0,meA=null,WL=null,FIRST=1;
 function meIcon(h){return L.divIcon({className:'',html:`<div class="me"><b style="${h!=null?'display:block;':''}transform-origin:6px 22px;transform:rotate(${h||0}deg)"></b></div>`,iconSize:[18,18],iconAnchor:[9,9]})}
@@ -529,6 +563,7 @@ function onPos(q){const c=q.coords,p={lat:c.latitude,lng:c.longitude};pos=p;PT=D
  const h=c.heading!=null&&!isNaN(c.heading)&&(c.speed||0)>.7?c.heading:null;
  if(!me)me=L.marker([p.lat,p.lng],{icon:meIcon(h),interactive:false,zIndexOffset:2000}).addTo(map);else{me.setLatLng([p.lat,p.lng]);me.setIcon(meIcon(h))}
  if(!meA)meA=L.circle([p.lat,p.lng],{radius:c.accuracy||20,color:'#1a73e8',weight:1,fillOpacity:.1,interactive:false}).addTo(map);else{meA.setLatLng([p.lat,p.lng]);meA.setRadius(c.accuracy||20)}
+ try{ojCerca()}catch(e){}
  if(FOL){if(FIRST)map.setView([p.lat,p.lng],Math.max(map.getZoom(),17));else map.panTo([p.lat,p.lng],{animate:true})}
  if(FIRST&&WID!==null){FIRST=0;const d=dept(p),zd=distAt(p),zs=S.z.filter(z=>inZ(p,z)).map(z=>z.n);hmsg((d?'Estás en '+(zd?zd.n+', ':'')+d:'Estás FUERA de tu zona')+(zs.length?' · Zona: '+zs.join(', '):''))}}
 function locUpd(){const b=$('bL');b.classList.toggle('trk',WID!==null&&!FOL);b.classList.toggle('fol',WID!==null&&FOL)}
