@@ -10,6 +10,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .up{display:block;text-align:center;background:#2e9e5b;color:#fff;font-weight:700;padding:12px;border-radius:10px}
 input[type=text],input:not([type]),input[type=search],select,textarea{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8px;padding:6px 10px;background:#fff;margin-top:6px}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px}
+#modo{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:14px}#modo span{font-weight:700;color:#cfd5df}#modo .ch{padding:5px 11px;color:#14213d;background:#fff;border-color:#fff}#modo .ch.on{background:#2e9e5b;color:#fff;border-color:#2e9e5b}
 .ch{flex:none;border:1px solid #cfd5df;background:#fff;border-radius:20px;padding:6px 12px;font-weight:600}.ch.on{background:#14213d;color:#fff;border-color:#14213d}
 #flt{padding:0 12px}main{padding:8px 12px 90px}
 .card{background:#fff;border-radius:12px;margin:8px 0;box-shadow:0 1px 4px #0002;padding:12px}
@@ -46,11 +47,11 @@ body.mapa #mv{display:block}body.mapa header,body.mapa #chips,body.mapa #flt,bod
 .csh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.csh button{border:0;background:#14213d;color:#fff;border-radius:8px;width:40px;height:36px;font:inherit}
 </style></head><body>
 <header><h1><span>Clientes cancelados</span><span id="cnt"></span></h1>
-<label class="up">📷 Subir capturas o video<input id="f" type="file" accept="image/*,video/*" multiple hidden></label><div class="tools"><button onclick="nearOn()">📍 Cercanos</button><button onclick="smart()">🧠 Ordenar inteligente</button><button onclick="colaOpen()">💬 Cola</button></div></header>
+<label class="up">📷 Subir capturas o video<input id="f" type="file" accept="image/*,video/*" multiple hidden></label><div class="tools"><button onclick="nearOn()">📍 Cercanos</button><button onclick="smart()">🧠 Ordenar inteligente</button><button onclick="colaOpen()">💬 Cola</button></div><div id="modo"></div></header>
 <div id="chips"></div><div id="more" hidden></div>
 <div id="flt"><input type="search" id="q" placeholder="Buscar por nombre, código, calle o teléfono"><select id="zsel"></select><select id="csel"></select><select id="ord"><option value="zona">Ordenar: departamento → distrito → calle</option><option value="calle">Ordenar: calle o carril</option><option value="barrio">Ordenar: barrio → manzana</option><option value="nombre">Ordenar: nombre (A-Z)</option><option value="compra">Ordenar: última compra</option><option value="cerca">Ordenar: más cercanos a mí</option><option value="agenda">Ordenar: agenda (fecha)</option></select></div>
 <main id="list"></main>
-<div class="foot"><button onclick="editMain()">Mensaje principal</button><button onclick="geoManual()">Ubicar por dirección</button><button id="undo" onclick="undoSmart()" hidden>Deshacer último orden</button><button onclick="exp()">Exportar copia</button><button onclick="$('imp').click()">Importar copia</button><button onclick="delAll()">Borrar todo</button></div>
+<div class="foot"><button onclick="editMain()">Mensajes de hoy y mañana</button><button onclick="geoManual()">Ubicar por dirección</button><button id="undo" onclick="undoSmart()" hidden>Deshacer último orden</button><button onclick="exp()">Exportar copia</button><button onclick="$('imp').click()">Importar copia</button><button onclick="delAll()">Borrar todo</button></div>
 <input id="imp" type="file" accept=".json" hidden>
 <small>Los datos quedan solo en este celular. El DNI se muestra oculto: tocalo para verlo.</small>
 <div id="mv"><iframe id="mf" allow="geolocation"></iframe></div><div id="cs" hidden></div><nav id="nav"><button id="t1" class="on" onclick="tab('cli')">👥 Clientes</button><button id="t2" onclick="tab('mapa')">🗺️ Mapa</button></nav>
@@ -377,7 +378,7 @@ function colaOpen(){
 function colaDraw(){const w=$('wm'),c=Q2[QI];w.hidden=false;
  if(!c){w.innerHTML='<h2>Cola terminada ✓</h2><p>Abriste '+QI+' chats. Los que respondan, marcalos en cada cliente.</p><div class="bar2"><button onclick="$(\'wm\').hidden=true;render()">Cerrar</button></div>';return}
  WC=c;
- w.innerHTML=`<h2>Cola de WhatsApp · ${QI+1} de ${Q2.length}</h2><div class="card"><b>${esc(c.n)||'Sin nombre'}</b><br>${esc(c.dir)}${c.zona?' · '+esc(c.zona):''}</div><pre class="pv">${esc(wtext(0))}</pre><small>Se abre WhatsApp con el mensaje escrito. Apretá enviar y volvé a esta app para el siguiente.</small><div class="bar2"><button onclick="colaSend()">Abrir chat y seguir</button><button class="g" onclick="QI++;colaDraw()">Saltear</button><button class="g" onclick="$('wm').hidden=true;render()">Parar</button></div>`}
+ w.innerHTML=`<h2>Cola de WhatsApp · ${QI+1} de ${Q2.length}</h2><small>Mensaje: <b>${MNOM[MMODO]}</b> (lo cambiás arriba, en la lista)</small><div class="card"><b>${esc(c.n)||'Sin nombre'}</b><br>${esc(c.dir)}${c.zona?' · '+esc(c.zona):''}</div><pre class="pv">${esc(wtext(0))}</pre><small>Se abre WhatsApp con el mensaje escrito. Apretá enviar y volvé a esta app para el siguiente.</small><div class="bar2"><button onclick="colaSend()">Abrir chat y seguir</button><button class="g" onclick="QI++;colaDraw()">Saltear</button><button class="g" onclick="$('wm').hidden=true;render()">Parar</button></div>`}
 function colaSend(){const c=Q2[QI];if(!c)return;WC=c;const t=wtext(0),u=waOf(c);c.wsp=hoy();save();QI++;window.open(u+'?text='+encodeURIComponent(t),'_blank');setTimeout(colaDraw,500)}
 /* Números compartidos: si varios clientes tienen el mismo celular, solo uno recibe el WhatsApp (el de compra más reciente, o el que elijas) */
 const n10=t=>{const d=String(t).replace(/\D/g,'').replace(/^0+/,'');return d.length>10?d.slice(-10):d};
@@ -505,14 +506,27 @@ function recompra(c){
  return h}
 /* Mensajes listos para clientes. Ajustalos a tu estilo y a lo que Bianco ofrece. */
 /* Mensaje principal: se puede editar desde la app y queda guardado para todos los clientes */
-const MAINKEY='clientes-msg-principal',MAIN0='Hola {nombre}, Fede de Bianco.\nTenemos nuevas propuestas: freidoras de aire, licuadoras, ventiladores y combos de dormitorio, con primera cuota en enero y sin abono inicial.\nHoy vamos a estar visitando la zona y quería pasar a mostrarte algunas opciones. ¿Qué te parece?';
-const getMain=()=>{try{return localStorage.getItem(MAINKEY)||MAIN0}catch(e){return MAIN0}};
+/* Dos mensajes principales: "para hoy" (salgo ahora) y "para mañana" (aviso el día anterior). Se elige arriba. */
+const MK2={hoy:'clientes-msg-hoy',man:'clientes-msg-manana'},MDEF={
+ hoy:'{saludo} {nombre}! Soy Fede, de Bianco 😊\nHoy estamos por tu zona con novedades para clientes de la casa: parlantes grandes, freidoras de aire, ventiladores y combos de dormitorio.\nSin anticipo y primera cuota en enero. Te muestro todo en 5 minutos, sin compromiso.\n¿Te paso en un ratito o te queda mejor más tarde?',
+ man:'{saludo} {nombre}! Soy Fede, de Bianco 😊\nMañana paso por tu zona con novedades para clientes de la casa: parlantes grandes, freidoras de aire, ventiladores y combos de dormitorio.\nSin anticipo y primera cuota en enero.\n¿Te queda mejor a la mañana o a la tarde?'};
+const MNOM={hoy:'Para hoy',man:'Para mañana'};
+let MMODO='hoy';try{MMODO=localStorage.getItem('clientes-msg-modo')==='man'?'man':'hoy'}catch(e){}
+const getMsg=m=>{try{return localStorage.getItem(MK2[m])||MDEF[m]}catch(e){return MDEF[m]}};
+const getMain=()=>getMsg(MMODO);
+function setModo(m){MMODO=m;try{localStorage.setItem('clientes-msg-modo',m)}catch(e){}modoDraw();msg('Mensaje '+MNOM[m].toLowerCase()+': '+(m==='hoy'?'"buen día" hasta las 13 y después "buenas tardes"':'"buenas tardes", o "buenas noches" desde las 21'))}
+function modoDraw(){const e=$('modo');if(e)e.innerHTML=`<span>Mensaje:</span><button class="ch${MMODO==='hoy'?' on':''}" onclick="setModo('hoy')">Para hoy</button><button class="ch${MMODO==='man'?' on':''}" onclick="setModo('man')">Para mañana</button><button class="ch" onclick="editMain()" aria-label="Editar mensajes">✏️</button>`}
 function editMain(){$('wm').hidden=false;
- $('wm').innerHTML=`<h2>Mensaje principal</h2><small>Es el que se envía con el botón 💬 y en la cola, para todos los clientes. Escribí <b>{nombre}</b> donde va el nombre del cliente y <b>{saludo}</b> para "buenos días / buenas tardes / buenas noches".</small><textarea id="mt" rows="11">${esc(getMain())}</textarea><div class="bar2"><button onclick="saveMain()">Guardar para todos</button><button class="g" onclick="restoreMain()">Volver al original</button><button class="g" onclick="$('wm').hidden=true">Cancelar</button></div>`}
-function saveMain(){const t=$('mt').value.trim();if(!t)return msg('El mensaje no puede quedar vacío');try{localStorage.setItem(MAINKEY,t)}catch(e){return msg('No se pudo guardar el mensaje')}$('wm').hidden=true;msg('Mensaje principal guardado para todos los clientes')}
-function restoreMain(){try{localStorage.removeItem(MAINKEY)}catch(e){}$('mt').value=MAIN0;msg('Texto original restaurado. Tocá Guardar para usarlo.')}
+ $('wm').innerHTML=`<h2>Mensajes</h2><small>Escribí <b>{nombre}</b> donde va el nombre y <b>{saludo}</b> para el saludo, que se pone solo según la hora.</small>
+<h3>Para hoy</h3><small>Hasta las 13 dice "Buen día" y después "Buenas tardes".</small><textarea id="mt1" rows="8">${esc(getMsg('hoy'))}</textarea><button style="margin-top:4px;border:0;border-radius:8px;padding:7px 12px;background:#e8ebf2;color:#14213d;font-weight:600" onclick="$('mt1').value=MDEF.hoy">Volver al original</button>
+<h3>Para mañana</h3><small>Dice "Buenas tardes", o "Buenas noches" si son las 21 o más.</small><textarea id="mt2" rows="7">${esc(getMsg('man'))}</textarea><button style="margin-top:4px;border:0;border-radius:8px;padding:7px 12px;background:#e8ebf2;color:#14213d;font-weight:600" onclick="$('mt2').value=MDEF.man">Volver al original</button>
+<div class="bar2"><button onclick="saveMain()">Guardar</button><button class="g" onclick="$('wm').hidden=true">Cancelar</button></div>`}
+function saveMain(){const a=$('mt1').value.trim(),b=$('mt2').value.trim();if(!a||!b)return msg('Los mensajes no pueden quedar vacíos');
+ try{a===MDEF.hoy?localStorage.removeItem(MK2.hoy):localStorage.setItem(MK2.hoy,a);b===MDEF.man?localStorage.removeItem(MK2.man):localStorage.setItem(MK2.man,b)}catch(e){return msg('No se pudo guardar')}
+ $('wm').hidden=true;msg('Mensajes guardados')}
+setTimeout(modoDraw,0);
 const MSG=[
-['Mensaje principal (el que se envía con 💬)',''],
+['Mensaje principal (el elegido arriba: para hoy o para mañana)',''],
 ['Anterior (¿te encontrás en tu domicilio?)','Hola, {s}{n}! Soy Fede, de Bianco. Como ya compraste con nosotros, quería avisarte que ingresaron nuevas promociones y productos. Andamos por tu zona y nos encantaría pasar a mostrártelos. ¿Te encontrás en tu domicilio? 😊'],
 ['Visita con elección de horario','Hola, {s}{n}! Soy Fede, de Bianco. Como ya compraste con nosotros, quería avisarte que ingresaron nuevas promociones y productos. Andamos por tu zona y nos encantaría pasar a mostrártelos. ¿Te queda mejor por la mañana o por la tarde? Sin compromiso 😊'],
 ['Cómo te fue con tu compra','Hola, {s}{n}! Soy Fede, de Bianco. Me acordé de vos porque ya terminaste de pagar tu compra con nosotros. ¿Cómo te fue con todo? Si te interesa, tengo novedades para contarte, sin compromiso.'],
@@ -521,10 +535,10 @@ const MSG=[
 ['Segundo mensaje (no respondió)','Hola{n}, te escribí hace unos días. No quiero molestarte: si más adelante te interesa, acá estoy. ¡Que tengas muy lindo día!'],
 ['Escribir libre','Hola, {s}{n}! Soy Fede, de Bianco. ']];
 let WC=null;
-const sal=()=>{const h=new Date().getHours();return h<12?'buenos días':h<20?'buenas tardes':'buenas noches'};
+const sal=()=>{const h=new Date().getHours();return MMODO==='man'?(h>=21?'buenas noches':'buenas tardes'):(h<13?'buen día':'buenas tardes')};
 function wtext(i){const c=WC,f=(c.n||'').split(' ')[0],nm=f?f.charAt(0).toUpperCase()+f.slice(1).toLowerCase():'';
  const t=(i===0?getMain():MSG[i][1]).replace(/\{saludo\}|\{s\}/g,sal()).replace(/\{nombre\}/g,nm).replace(/\{n\}/g,nm?' '+nm:'');
- return t.replace(/Hola\s*,/g,'Hola,').replace(/[ \t]{2,}/g,' ').replace(/ ([,.!?])/g,'$1')}
+ return t.replace(/Hola\s*,/g,'Hola,').replace(/[ \t]{2,}/g,' ').replace(/ ([,.!?])/g,'$1').replace(/(^|\n)(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase())}
 /* Un toque: abre el chat del cliente con el mensaje ya escrito para solo apretar enviar */
 function wgo(id){const c=C.find(x=>x.id===id),u=waOf(c);if(!u){const sh=shared(c);return msg(sh.length?'Este número es compartido: los mensajes van a '+sh[0].n.split(' ')[0]+'. Si querés cambiarlo, tocá "usar para este".':'Este cliente no tiene un celular válido.')}
  if(c.rec==='no'&&!confirm('Marcaste que este cliente no quiere volver a comprar. ¿Escribirle igual?'))return;
