@@ -11,6 +11,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 input[type=text],input:not([type]),input[type=search],select,textarea{width:100%;min-height:42px;border:1px solid #cfd5df;border-radius:8px;padding:6px 10px;background:#fff;margin-top:6px}
 #chips{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px}
 #modo{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:14px}#modo span{font-weight:700;color:#cfd5df}#modo .ch{padding:5px 11px;color:#14213d;background:#fff;border-color:#fff}#modo .ch.on{background:#2e9e5b;color:#fff;border-color:#2e9e5b}
+.st{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.st td{padding:4px 2px;text-align:center}.st td:first-child{text-align:left;color:#556}.stm{margin-top:10px}.stm.best{border:2px solid #2e9e5b}.stp{font-size:13px;color:#556;white-space:pre-wrap}.big{font-size:22px;font-weight:800}
 .ch{flex:none;border:1px solid #cfd5df;background:#fff;border-radius:20px;padding:6px 12px;font-weight:600}.ch.on{background:#14213d;color:#fff;border-color:#14213d}
 #flt{padding:0 12px}main{padding:8px 12px 90px}
 .card{background:#fff;border-radius:12px;margin:8px 0;box-shadow:0 1px 4px #0002;padding:12px}
@@ -51,7 +52,7 @@ body.mapa #mv{display:block}body.mapa header,body.mapa #chips,body.mapa #flt,bod
 <div id="chips"></div><div id="more" hidden></div>
 <div id="flt"><input type="search" id="q" placeholder="Buscar por nombre, código, calle o teléfono"><select id="zsel"></select><select id="csel"></select><select id="ord"><option value="zona">Ordenar: departamento → distrito → calle</option><option value="calle">Ordenar: calle o carril</option><option value="barrio">Ordenar: barrio → manzana</option><option value="nombre">Ordenar: nombre (A-Z)</option><option value="compra">Ordenar: última compra</option><option value="cerca">Ordenar: más cercanos a mí</option><option value="agenda">Ordenar: agenda (fecha)</option></select></div>
 <main id="list"></main>
-<div class="foot"><button onclick="editMain()">Mensajes de hoy y mañana</button><button onclick="geoManual()">Ubicar por dirección</button><button id="undo" onclick="undoSmart()" hidden>Deshacer último orden</button><button onclick="exp()">Exportar copia</button><button onclick="$('imp').click()">Importar copia</button><button onclick="delAll()">Borrar todo</button></div>
+<div class="foot"><button onclick="editMain()">Mensajes de hoy y mañana</button><button onclick="statOpen()">📊 Estadísticas de mensajes</button><button onclick="geoManual()">Ubicar por dirección</button><button id="undo" onclick="undoSmart()" hidden>Deshacer último orden</button><button onclick="exp()">Exportar copia</button><button onclick="$('imp').click()">Importar copia</button><button onclick="delAll()">Borrar todo</button></div>
 <input id="imp" type="file" accept=".json" hidden>
 <small>Los datos quedan solo en este celular. El DNI se muestra oculto: tocalo para verlo.</small>
 <div id="mv"><iframe id="mf" allow="geolocation"></iframe></div><div id="cs" hidden></div><nav id="nav"><button id="t1" class="on" onclick="tab('cli')">👥 Clientes</button><button id="t2" onclick="tab('mapa')">🗺️ Mapa</button></nav>
@@ -226,6 +227,7 @@ function nearOn(){msg('Buscando tu ubicación…');gps(()=>{const n=C.filter(flt
 function setloc(id){msg('Tomando tu ubicación…');gps(p=>{const c=C.find(x=>x.id===id);c.lat=p.lat;c.lng=p.lng;c.gq='gps';c.poly=null;save();render();msg('Ubicación guardada para este cliente')})}
 function agset(id,v){const c=C.find(x=>x.id===id),d=new Date();
  c.ag=v===0?isoD(d):v===1?(d.setDate(d.getDate()+1),isoD(d)):v==='sab'?(d.setDate(d.getDate()+(((6-d.getDay()+7)%7)||7)),isoD(d)):v||'';
+ if(c.ag)logRes(c,'a',1,7);
  save();chips();redraw(id)}
 /* Ubicar por dirección con OpenStreetMap (aproximado: calle o distrito si no hay número) */
 const BB='&viewbox=-69.01,-32.72,-67.95,-33.73&bounded=1',sl=()=>new Promise(r=>setTimeout(r,1100));
@@ -379,7 +381,7 @@ function colaDraw(){const w=$('wm'),c=Q2[QI];w.hidden=false;
  if(!c){w.innerHTML='<h2>Cola terminada ✓</h2><p>Abriste '+QI+' chats. Los que respondan, marcalos en cada cliente.</p><div class="bar2"><button onclick="$(\'wm\').hidden=true;render()">Cerrar</button></div>';return}
  WC=c;
  w.innerHTML=`<h2>Cola de WhatsApp · ${QI+1} de ${Q2.length}</h2><small>Mensaje: <b>${MNOM[MMODO]}</b> (lo cambiás arriba, en la lista)</small><div class="card"><b>${esc(c.n)||'Sin nombre'}</b><br>${esc(c.dir)}${c.zona?' · '+esc(c.zona):''}</div><pre class="pv">${esc(wtext(0))}</pre><small>Se abre WhatsApp con el mensaje escrito. Apretá enviar y volvé a esta app para el siguiente.</small><div class="bar2"><button onclick="colaSend()">Abrir chat y seguir</button><button class="g" onclick="QI++;colaDraw()">Saltear</button><button class="g" onclick="$('wm').hidden=true;render()">Parar</button></div>`}
-function colaSend(){const c=Q2[QI];if(!c)return;WC=c;const t=wtext(0),u=waOf(c);c.wsp=hoy();save();QI++;window.open(u+'?text='+encodeURIComponent(t),'_blank');setTimeout(colaDraw,500)}
+function colaSend(){const c=Q2[QI];if(!c)return;WC=c;const t=wtext(0),u=waOf(c);c.wsp=hoy();logSend(c);save();QI++;window.open(u+'?text='+encodeURIComponent(t),'_blank');setTimeout(colaDraw,500)}
 /* Números compartidos: si varios clientes tienen el mismo celular, solo uno recibe el WhatsApp (el de compra más reciente, o el que elijas) */
 const n10=t=>{const d=String(t).replace(/\D/g,'').replace(/^0+/,'');return d.length>10?d.slice(-10):d};
 const ucK=c=>c.uc?String(1e8-parseInt(c.uc.replace(/-/g,''))).padStart(9,'0'):'';
@@ -515,7 +517,7 @@ let MMODO='hoy';try{MMODO=localStorage.getItem('clientes-msg-modo')==='man'?'man
 const getMsg=m=>{try{return localStorage.getItem(MK2[m])||MDEF[m]}catch(e){return MDEF[m]}};
 const getMain=()=>getMsg(MMODO);
 function setModo(m){MMODO=m;try{localStorage.setItem('clientes-msg-modo',m)}catch(e){}modoDraw();msg('Mensaje '+MNOM[m].toLowerCase()+': '+(m==='hoy'?'"buen día" hasta las 13 y después "buenas tardes"':'"buenas tardes", o "buenas noches" desde las 21'))}
-function modoDraw(){const e=$('modo');if(e)e.innerHTML=`<span>Mensaje:</span><button class="ch${MMODO==='hoy'?' on':''}" onclick="setModo('hoy')">Para hoy</button><button class="ch${MMODO==='man'?' on':''}" onclick="setModo('man')">Para mañana</button><button class="ch" onclick="editMain()" aria-label="Editar mensajes">✏️</button>`}
+function modoDraw(){const e=$('modo');if(e)e.innerHTML=`<span>Mensaje:</span><button class="ch${MMODO==='hoy'?' on':''}" onclick="setModo('hoy')">Para hoy</button><button class="ch${MMODO==='man'?' on':''}" onclick="setModo('man')">Para mañana</button><button class="ch" onclick="editMain()" aria-label="Editar mensajes">✏️</button><button class="ch" onclick="statOpen()" aria-label="Estadísticas">📊</button>`}
 function editMain(){$('wm').hidden=false;
  $('wm').innerHTML=`<h2>Mensajes</h2><small>Escribí <b>{nombre}</b> donde va el nombre y <b>{saludo}</b> para el saludo, que se pone solo según la hora.</small>
 <h3>Para hoy</h3><small>Hasta las 13 dice "Buen día" y después "Buenas tardes".</small><textarea id="mt1" rows="8">${esc(getMsg('hoy'))}</textarea><button style="margin-top:4px;border:0;border-radius:8px;padding:7px 12px;background:#e8ebf2;color:#14213d;font-weight:600" onclick="$('mt1').value=MDEF.hoy">Volver al original</button>
@@ -535,6 +537,36 @@ const MSG=[
 ['Segundo mensaje (no respondió)','Hola{n}, te escribí hace unos días. No quiero molestarte: si más adelante te interesa, acá estoy. ¡Que tengas muy lindo día!'],
 ['Escribir libre','Hola, {s}{n}! Soy Fede, de Bianco. ']];
 let WC=null;
+/* ===== Estadísticas de mensajes: qué mensaje usaste, cuántas veces, y cuántos respondieron, pactaron visita o compraron ===== */
+const STK='msg-stats-v1';let STA={t:{},s:[]};try{STA=JSON.parse(localStorage.getItem(STK))||STA}catch(e){}
+const stSave=()=>{try{localStorage.setItem(STK,JSON.stringify(STA))}catch(e){}};
+const hsh=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)};
+function logSend(c){const t=getMain(),id=hsh(MMODO+t);if(!STA.t[id])STA.t[id]={t,m:MMODO,f:hoy()};STA.s.push({i:id,c:c.id,f:hoy()});stSave()}
+/* anota el resultado en el último mensaje que le mandaste a ese cliente (si fue hace menos de "dias") */
+function logRes(c,k,v,dias){for(let j=STA.s.length-1;j>=0;j--){const x=STA.s[j];if(x.c!==c.id)continue;if(dif(x.f,hoy())>dias)return;x[k]=v||0;if(!x[k])delete x[k];stSave();return}}
+const dif=(a,b)=>Math.round((PD(b)-PD(a))/864e5);
+let STP='per';
+function perIni(off){const d=new Date();let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<26)m--;m-=off;return isoD(new Date(y,m,26))}
+function statOpen(){const w=$('wm');w.hidden=false;
+ const ini=STP==='per'?perIni(0):STP==='ant'?perIni(1):'0000',fin=STP==='ant'?perIni(0):'9999';
+ const l=STA.s.filter(x=>x.f>=ini&&x.f<fin),g={};
+ l.forEach(x=>{const o=g[x.i]=g[x.i]||{n:0,r:0,no:0,a:0,v:0};o.n++;if(x.r==='si')o.r++;if(x.r==='no')o.no++;if(x.a)o.a++;if(x.v)o.v++});
+ const act={[hsh('hoy'+getMsg('hoy'))]:'Para hoy (actual)',[hsh('man'+getMsg('man'))]:'Para mañana (actual)'};
+ const ids=Object.keys(g).sort((a,b)=>{const A=g[a],B=g[b],ra=A.n>=5?A.r/A.n:-1,rb=B.n>=5?B.r/B.n:-1;return rb-ra||B.n-A.n});
+ const best=ids.find(i=>g[i].n>=5),pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+ const tot=l.length,tr=l.filter(x=>x.r==='si').length;
+ const lab={per:'Este período (del 26 al 25)',ant:'Período anterior',todo:'Todo'};
+ w.innerHTML=`<h2>📊 Estadísticas de mensajes</h2>
+<div class="row">${Object.keys(lab).map(k=>`<button class="ch${STP===k?' on':''}" onclick="STP='${k}';statOpen()">${lab[k]}</button>`).join('')}</div>
+<div class="card"><span class="big">${tot}</span> mensajes enviados · <span class="big">${pc(tr,tot)}</span> respondieron que sí</div>
+${ids.map(i=>{const o=g[i],T=STA.t[i]||{t:'(mensaje borrado)',m:''},pv=T.t.replace(/\{saludo\}|\{s\}|\{nombre\}|\{n\}/g,'').replace(/^[\s!,]+/,'');
+ return`<details class="card stm${i===best?' best':''}"><summary><b>${i===best?'🏆 ':''}${act[i]||(T.m==='man'?'Para mañana':'Para hoy')+' · anterior'}</b><br><small>${esc(pv.slice(0,80))}…</small>
+<table class="st"><tr><td></td><td>Enviados</td><td>Resp. sí</td><td>Pactó visita</td><td>Compró</td></tr>
+<tr><td>Cantidad</td><td><b>${o.n}</b></td><td><b>${o.r}</b></td><td><b>${o.a}</b></td><td><b>${o.v}</b></td></tr>
+<tr><td>%</td><td></td><td><b>${pc(o.r,o.n)}</b></td><td>${pc(o.a,o.n)}</td><td>${pc(o.v,o.n)}</td></tr></table>${o.n<5?'<small>Pocos envíos todavía: mandalo al menos 5 veces para comparar.</small>':''}</summary><p class="stp">${esc(T.t)}</p></details>`}).join('')||'<p>Todavía no hay mensajes registrados en este período. Se cuentan los que mandás con 💬 WhatsApp o con la Cola, desde esta actualización.</p>'}
+<small>Para que cuente bien: cuando te contesten, marcá <b>Respondió: Sí</b> en el cliente. Si quedás en ir, agendalo. Si vuelve a comprar, marcá <b>Volvió a comprar</b>. Cada resultado se le suma al último mensaje que le mandaste. Si cambiás el texto de un mensaje, cuenta como uno nuevo y así podés comparar.</small>
+<div class="bar2"><button onclick="$('wm').hidden=true">Cerrar</button></div>`}
+
 const sal=()=>{const h=new Date().getHours();return MMODO==='man'?(h>=21?'buenas noches':'buenas tardes'):(h<13?'buen día':'buenas tardes')};
 function wtext(i){const c=WC,f=(c.n||'').split(' ')[0],nm=f?f.charAt(0).toUpperCase()+f.slice(1).toLowerCase():'';
  const t=(i===0?getMain():MSG[i][1]).replace(/\{saludo\}|\{s\}/g,sal()).replace(/\{nombre\}/g,nm).replace(/\{n\}/g,nm?' '+nm:'');
@@ -542,7 +574,7 @@ function wtext(i){const c=WC,f=(c.n||'').split(' ')[0],nm=f?f.charAt(0).toUpperC
 /* Un toque: abre el chat del cliente con el mensaje ya escrito para solo apretar enviar */
 function wgo(id){const c=C.find(x=>x.id===id),u=waOf(c);if(!u){const sh=shared(c);return msg(sh.length?'Este número es compartido: los mensajes van a '+sh[0].n.split(' ')[0]+'. Si querés cambiarlo, tocá "usar para este".':'Este cliente no tiene un celular válido.')}
  if(c.rec==='no'&&!confirm('Marcaste que este cliente no quiere volver a comprar. ¿Escribirle igual?'))return;
- WC=c;const t=wtext(0);c.wsp=hoy();save();render();window.open(u+'?text='+encodeURIComponent(t),'_blank')}
+ WC=c;const t=wtext(0);c.wsp=hoy();logSend(c);save();render();window.open(u+'?text='+encodeURIComponent(t),'_blank')}
 function wmsg(id){
  WC=C.find(x=>x.id===id);
  $('wm').hidden=false;
@@ -557,6 +589,7 @@ function set(id,k,v,quiet){
  const c=C.find(x=>x.id===id);
  c[k]=v==='hoy'?hoy():['ate','rec','wres','comp'].includes(k)&&c[k]===v?'':v;
  if((k==='vis'||k==='lla')&&c[k]===hoy()&&c.ag&&c.ag<=hoy())c.ag='';
+ if(k==='wres')logRes(c,'r',c.wres,30);if(k==='comp')logRes(c,'v',c.comp==='si'?1:0,45);
  save();chips();if(quiet)return;
  redraw(id);
  if(k==='rec'&&c.rec){const e=document.querySelector('#c'+id+' .rm,#s'+id+' .rm');if(e&&!c.recm)e.focus()}}
