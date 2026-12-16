@@ -60,6 +60,11 @@ body.mapa #mv{display:block}body.mapa header,body.mapa #chips,body.mapa #flt,bod
 const KEY='clientes-canc-v1';
 let C=[],P=[],F='todos',Z='',K='',Q='',MORE=false;let pos=null,SO={},CL={},OW=null,LIM=100,LSIG='';
 try{C=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+/* Pasado un mes desde que le escribiste, se borra "Le escribí" (y si respondió) para volver a escribirle.
+   A los que pusiste que NO quieren volver no se les toca. */
+setTimeout(function vencer(){let n=0;const h=hoy();
+ C.forEach(c=>{if(!c.wsp||c.rec==='no')return;try{if(addM(c.wsp,1)<=PD(h)){c.wsp='';c.wres='';n++}}catch(e){}});
+ if(n){save();render();msg(n+(n===1?' cliente volvió':' clientes volvieron')+' a "Sin escribir" (ya pasó un mes desde que les escribiste)')}},0);
 const save=()=>{OW=null;try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){msg('No se pudo guardar en este navegador')}mapRefresh()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -181,7 +186,7 @@ function grp(l){const o=ORD[O];
  l.slice(0,LIM).forEach(c=>{o.h.forEach((f,i)=>{const h=f(c);if(h&&h!==p[i]){p[i]=h;p.length=i+1;s+=`<h3 class="h${i}">${esc(h)}${i===0?' <span>'+cnt[h]+'</span>':''}</h3>`}});s+=card(c)});
  return s+(l.length>LIM?`<div class="card" style="text-align:center"><button class="tg" onclick="LIM+=100;render()">Mostrar 100 más (${LIM} de ${l.length})</button></div>`:'')}
 const flt={todos:()=>1,sinm:c=>stat(c).k==='sin',marc:c=>stat(c).k!=='sin',cerca:c=>pos&&c.lat!=null&&dist(pos,c)<=5000,mor:c=>!!c.mor,hoyag:c=>c.ag===hoy(),ag:c=>!!c.ag,wsp:c=>!c.wsp,resp:c=>c.wsp&&!c.wres,rc:c=>c.comp==='si',llamar:c=>!c.lla,visitar:c=>!c.vis,si:c=>c.rec==='si',luego:c=>c.rec==='luego',no:c=>c.rec==='no'};
-const CH1=[['todos','Todos'],['hoyag','Para hoy'],['si','Quieren volver'],['luego','Más adelante']],CH2=[['llamar','Por llamar'],['visitar','Por visitar'],['no','No quieren'],['mor','Morosos'],['wsp','Sin WhatsApp'],['resp','Esperando respuesta'],['rc','Recompraron'],['ag','Agendados'],['cerca','Cercanos (5 km)'],['sinm','Sin marcar'],['marc','Marcados']];
+const CH1=[['todos','Todos'],['wsp','Sin escribir'],['hoyag','Para hoy']],CH2=[['si','Quieren volver'],['luego','Más adelante'],['llamar','Por llamar'],['visitar','Por visitar'],['no','No quieren'],['mor','Morosos'],['resp','Esperando respuesta'],['rc','Recompraron'],['ag','Agendados'],['cerca','Cercanos (5 km)'],['sinm','Sin marcar'],['marc','Marcados']];
 function chips(){
  $('cnt').textContent=C.length+' en lista'+(C.some(flt.hoyag)?' · '+C.filter(flt.hoyag).length+' para hoy':'');
  const b=([k,t])=>`<button class="ch${F===k?' on':''}" onclick="chip('${k}')">${t} ${C.filter(flt[k]).length}</button>`,x=CH2.find(c=>c[0]===F);
